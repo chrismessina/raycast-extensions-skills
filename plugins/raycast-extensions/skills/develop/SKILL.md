@@ -74,6 +74,15 @@ Reach for the corpus when you are about to use a `@raycast/api` or `@raycast/uti
 
 > **The recurring shape:** the expensive defects in this fleet are the ones `tsc`, `ray lint` and `ray build` all pass — a cache key that does not vary, a hook returning stale data alongside an error, an effect that cannot tell a fetch from a cache restore. A green gate is evidence about types and syntax, never about a library's runtime semantics. When behavior depends on a dependency, **read the dependency** — `node_modules/@raycast/utils/dist/module.js` is bundled but readable.
 
+### Past sessions — search before you re-solve
+
+The learnings above hold only what someone wrote up, and most fixes never are. When the episodic-memory plugin is installed (the `mcp__plugin_episodic-memory_episodic-memory__search` tool is available), search past conversations **before the first edit**. Query the extension's name together with the symptom, error text or API you are about to touch. Search again the moment a fix you are about to try feels familiar.
+
+- Start with `include_sidechains: false`, then read only the top 2–5 hits with the `read` tool.
+- For an exact error string, pass a **single string** with `mode: "text"`. Text mode requires every whitespace-separated term to match. Don't pass an array: arrays always run vector search, whatever `mode` you set.
+- Report what you found and its date, or say the search came back empty.
+- An empty result does not prove the problem is new, because the index can miss sessions. Before you call something new, grep the plugin's conversation archive directory.
+
 ---
 
 ## Before the first edit — root, staleness, then branch
