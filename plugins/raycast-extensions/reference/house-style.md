@@ -493,9 +493,19 @@ Use the platform functions — never an `osascript`/`open`-based shell-out:
 `onAction={() => launchCommand(…)}` fails silently and leaves an unhandled rejection. Route every
 call through one helper that awaits it and shows a failure toast with Copy Error (`copy-error`).
 
+- **Exemption: an extension refreshing its own menu-bar command in the background.** A call of the
+  form `launchCommand({ name: "<this extension's menu-bar command>", type: LaunchType.Background })`
+  that follows a completed action may catch and log instead of toasting. Such a call most often
+  fails because the user has not enabled that menu-bar command, and a failure toast after every
+  successful action would be noise. The call must still be awaited inside a `try`, and the `catch`
+  must log the failure (through `@chrismessina/raycast-logger` where the extension uses it). The
+  exemption covers background self-refreshes only: a user-initiated `launchCommand` (an action in
+  a panel, a menu item) still toasts. *(Chris, 2026-12-08, ballu-heater's `refreshMenuBar` after
+  each command.)*
 - **Audit:** `rg -n 'launchCommand\(' src`. Every hit is inside a `try` whose `catch` shows a
-  failure toast, or is the one helper that does. *(2026-09-27, mercury #31611: a Raycast reviewer
-  requested changes over three unwrapped calls.)*
+  failure toast, or is the one helper that does, or is an exempt background self-refresh of the
+  extension's own menu-bar command whose `catch` logs. *(2026-09-27, mercury #31611: a Raycast
+  reviewer requested changes over three unwrapped calls.)*
 
 ---
 
