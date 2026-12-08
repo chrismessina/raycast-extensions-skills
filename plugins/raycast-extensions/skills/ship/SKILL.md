@@ -98,16 +98,17 @@ exact tree being published, and it checks them on every attempt:
 
 **The publish sequence, in this order, from the extension root.** Each step is its **own Bash tool
 invocation**: the guard reads the whole tool command, so a multi-line or compound command is `unknown`
-and denied, and step 5 is the bare line `npm run publish`. (`rx holdout out` goes first: holding out changes the tree, which the receipt fingerprints.)
+and denied, and step 6 is the bare line `npm run publish`. (`rx holdout out` goes first: holding out changes the tree, which the receipt fingerprints.)
 
 1. `node "<plugin>/scripts/rx.mjs" holdout out` — untracked local-only files → `.git/rx/holdout/`, with an inventory.
 2. `node "<plugin>/scripts/rx.mjs" gates --forbidden "$SCRATCHPAD/forbidden.txt"`
 3. `node "<plugin>/scripts/rx.mjs" shortcuts runtime` — once per installed Raycast version.
 4. `WORK="$(mktemp -d "${TMPDIR:-/tmp}/rx-audit.XXXXXX")"`, write `$WORK/entries.json` (OUTSIDE the
    extension root), then `node "<plugin>/scripts/rx.mjs" audit record --entries "$WORK/entries.json" --extension-typescript` (gates already ran the build; without it a text scan can block on a shortcut that isn't there).
-5. `npm run publish`
-6. `node "<plugin>/scripts/rx.mjs" publication record raycast/extensions "$PR" "$REMOTE_HEAD_SHA"`, with the PR number and the head SHA of the fork branch it was opened from
-7. `node "<plugin>/scripts/rx.mjs" holdout in` — restores from the inventory and verifies every entry.
+5. `node "<plugin>/scripts/sync-fork.mjs"` — **only when the extension is already published** (`PUB_DIR` is not `null`; skip it while an extension has never been published, including revisions during its first review). Asks GitHub how many upstream commits `chrismessina/extensions` lacks; if any, dispatches the fork's own `sync-fork.yml` and waits until it lacks none, so `ray`'s fork sync has nothing left to merge. Exit 0 → go on; exit 1 or 2 → read its log line before publishing (Chris, 2026-12-08: *"the ship sequence [should] trigger your fork-sync workflow right before every npm run publish"* on updates, not new extensions). It changes nothing in the extension, so the receipt stays valid.
+6. `npm run publish`
+7. `node "<plugin>/scripts/rx.mjs" publication record raycast/extensions "$PR" "$REMOTE_HEAD_SHA"`, with the PR number and the head SHA of the fork branch it was opened from
+8. `node "<plugin>/scripts/rx.mjs" holdout in` — restores from the inventory and verifies every entry.
 
 Guard constraints: the publish is **exactly** `npm run publish` as the whole command (optionally
 after one `cd <absolute or ./… or ../… dir> &&`; plain output redirections allowed); **any other
@@ -389,7 +390,7 @@ success relay the draft PR URL, **read the PR's file list** (`rx pr files`, the 
 `HTTP error: 500`): routine; needs Chris's browser (fork → **Sync fork** → **Update branch**), then
 re-run the sequence. The `422 … without 'workflow' scope` variant is Raycast's OAuth app being refused
 when upstream's pending commits touch `.github/workflows/*`; `gh auth refresh -s workflow` and `gh repo sync`
-hit the same wall, only the browser button works (it acts as Chris), and the durable fix is a scheduled `gh repo sync` workflow inside the fork. Never sync the fork with a git push: fork `main` is diverged (18 ahead, 95 behind on 2026-09-20), so that is an unasked public merge.
+hit the same wall. The fork's `sync-fork.yml` merges with a PAT that can take workflow changes, but it runs once a day, so upstream can change its CI in between (2026-12-08: synced 03:01 UTC, raycast/extensions #34643 edited `extensions_build_publish.yml` at 13:51, the update failed that afternoon). Step 5 of the sequence (`sync-fork.mjs`) closes that window for published extensions; if it fails, or on a new extension's first submission, the browser button still works (it acts as Chris). Never sync the fork with a git push: fork `main` is diverged (18 ahead, 95 behind on 2026-09-20), so that is an unasked public merge.
 
 **Known failure — `checking for new contributions`.** Two messages, two causes. *"some
 contributions are available"* means fork `main` moved (usually unrelated extensions). *"some edits

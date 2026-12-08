@@ -126,13 +126,13 @@ show the chain, and let the user call it. A review engine always has one more fi
    guard reads the whole tool command; a multi-line command is denied). The evidence contract — audit
    entries, the `pull-contributions` merge, the forbidden list `$FORBID` kept outside the root — is
    [`ship`](../ship/SKILL.md)'s. The holdout comes **first**: held-out files are part of the payload
-   fingerprint, so moving them after `gates` would stale the receipt. `$ENTRIES` lives outside the root.
-
+   fingerprint, so moving them after `gates` would stale the receipt. `$ENTRIES` lives outside the root. `sync-fork.mjs` is `ship`'s step 5: run it only when `PUB_DIR` is not `null`, never for an unpublished extension.
    ```bash
    node "<plugin>/scripts/rx.mjs" holdout out
    node "<plugin>/scripts/rx.mjs" gates --forbidden "$FORBID"
    node "<plugin>/scripts/rx.mjs" shortcuts runtime
    node "<plugin>/scripts/rx.mjs" audit record --entries "$ENTRIES"
+   node "<plugin>/scripts/sync-fork.mjs"
    ```
 
    ```bash
