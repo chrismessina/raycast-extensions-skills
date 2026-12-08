@@ -89,7 +89,7 @@ You need [Raycast](https://www.raycast.com/) and Node.js {{NODE}} or later.
 | `npm run build` | Build the distribution bundle |
 | `npm run lint` | Run Raycast's ESLint and Prettier checks |
 | `npm run fix-lint` | Fix what the linter can fix |
-| `npm test` | Run the unit tests |
+| `npx vitest@5 run` | Run the unit tests (the runner is not a dependency, so the tests stay out of the Store payload) |
 | `npm run publish` | Open or update the pull request in `raycast/extensions` (`ray publish`) |
 | `prepublishOnly` | Stops `npm publish`: the extension goes to the Raycast Store, never to the npm registry |
 
@@ -99,8 +99,8 @@ You need [Raycast](https://www.raycast.com/) and Node.js {{NODE}} or later.
 
 ## Before you open a pull request
 
-- `npm run build`, `npx tsc --noEmit` and `npm run lint` all pass, and so does `npm test` if the
-  extension has tests.
+- `npm run build`, `npx tsc --noEmit` and `npm run lint` all pass, and so does `npx vitest@5 run` if
+  the extension has tests.
 - You tried the change in Raycast, including its error and empty states.
 - `CHANGELOG.md` has a new entry at the top, dated `{PR_MERGE_DATE}`. Raycast fills in the date
   when the pull request merges.
