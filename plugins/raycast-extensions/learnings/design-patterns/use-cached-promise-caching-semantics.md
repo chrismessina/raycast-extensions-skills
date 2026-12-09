@@ -1,6 +1,7 @@
 ---
-title: "useCachedPromise: four caching behaviors that every gate passes"
+title: "useCachedPromise: six caching behaviors that every gate passes"
 date: 2026-09-17
+last_updated: 2026-12-09
 applies_to: ["develop", "review-pr", "scaffold"]
 trigger: "when you are about to call `useCachedPromise` / `useCachedState`, or branch on its `error`"
 category: design-patterns
@@ -19,6 +20,8 @@ symptoms:
   - "A relaunch with no network shows an error screen even though data was cached"
   - "Two toasts appear for one failure, or a toast appears that no code in the extension writes"
   - "An expiry or freshness mechanism never triggers, because entries keep looking fresh"
+  - "A search view flashes No Results, or shows the previous query's rows, right after the input changes"
+  - "An access token passed in the args is serialized into the on-disk cache key"
   - "tsc --noEmit, ray lint, and ray build are all green while every one of the above is live"
 root_cause: integration_issue
 resolution_type: code_fix
@@ -33,22 +36,25 @@ tags:
   - stale-while-revalidate
   - offline
   - silent-failure
+  - loading-state
+  - secrets
 ---
 
-# useCachedPromise: four caching behaviors that every gate passes
+# useCachedPromise: six caching behaviors that every gate passes
 
 ## Context
 
 `useCachedPromise` is stale-while-revalidate: it returns the last cached value immediately,
 refetches in the background, and swaps in the new value. That description is accurate and also
-incomplete in four ways, each of which produces a user-visible defect that **`tsc --noEmit`,
+incomplete in six ways, each of which produces a user-visible defect that **`tsc --noEmit`,
 `ray lint`, and `ray build` all pass**.
 
-All four surfaced in one extension (`raydocs`) during a single session. Three were caught only by
-adversarial review, and one of them was introduced *by the fix for another*. None was visible in
+Behaviors 1–4 surfaced in one extension (`raydocs`) during a single session. Three were caught only
+by adversarial review, and one of them was introduced *by the fix for another*. Behaviors 5 and 6
+surfaced in `github-repository-search` (#34595, 2026-12-07). None was visible in
 the final code once fixed, which is why they are written down here.
 
-Line references are to `@raycast/utils/dist/module.js` at **2.3.1**, inside whichever extension's
+Line references are to `@raycast/utils/dist/module.js` at **2.3.1** (behaviors 5 and 6: **2.3.3**), inside whichever extension's
 `node_modules/` you are reading — deliberately not an absolute path, because it resolves per
 checkout rather than naming one file. It is a bundled build artifact, so the numbers move between
 releases: verify a line still says what is quoted here before relying on it.
@@ -146,6 +152,59 @@ Pass `onError: () => {}` when your own view is the error surface, and then remem
 taken responsibility for **all** cases: with the toast suppressed and cached content displayed
 (behavior 2), a transient failure becomes completely silent unless you raise one yourself.
 
+### 5. `isLoading` turns true one render AFTER the args change
+
+```js
+// module.js (2.3.3):124, inside the request callback
+set((prevState) => ({ ...prevState, isLoading: true }));
+// module.js:293-300 (paraphrased): that callback runs from an effect keyed on the args
+useEffect(() => { /* … */ callback(...args) }, [deps]);
+```
+
+The render that first sees new args still carries the previous outcome and `isLoading: false`.
+A view that shows its "nothing found" state whenever it is not loading and has no rows therefore
+flashes **No Results** on every new search before the request even starts. With
+`keepPreviousData`, the same render shows the *previous* query's rows as current, and Enter acts on
+them.
+
+Tag every outcome with the input it answers, and derive loading from the mismatch rather than
+trusting the flag alone:
+
+```ts
+// the fetcher returns { ...result, query }; a failure carries its query too
+const current = data?.query === liveQuery ? data : undefined;
+const failure = error?.query === liveQuery ? error : undefined;
+const isLoading = hookIsLoading || (liveQuery !== "" && !current && !failure);
+```
+
+Validate against the **undebounced** input (`liveQuery`), and debounce only the request: rows from
+an earlier query must not stay actionable while the next one is pending. *(github-repository-search
+[#34595](https://github.com/raycast/extensions/pull/34595), 2026-12-07: the flash, then two Codex
+rounds on rows that outlived their query; [`useRepositories.ts`](https://github.com/raycast/extensions/blob/main/extensions/github-repository-search/src/hooks/useRepositories.ts).)*
+
+### 6. Whatever is in the args is written to disk — keep secrets out
+
+Behavior 1's key is `serialize(args)` (`module.js` 2.3.3:844), and `useCachedPromise` stores under
+it in Raycast's persistent `Cache`. Passing an access token as an arg, the natural way to make the
+key vary per account, writes the token into the extension's on-disk cache. Leaving it out instead
+(token in the closure only) lets one account's cached results show for another after a token
+switch.
+
+Key by a non-secret stand-in for the account, and keep the token in the closure:
+
+```ts
+const scope = useMemo(
+  () => ({ baseUrl, account: createHash("sha256").update(token).digest("hex").slice(0, 16) }),
+  [token, baseUrl],
+);
+useCachedPromise((q: string, { baseUrl }: CacheScope) => search(q, { token, baseUrl }), [query, scope]);
+```
+
+Greptile's `data-hooks-bugs` rule ("args through the args array, not the closure") reads the
+closure as a bug; the token is the one value that belongs there, and the audit entry should say so.
+*(github-repository-search #34595, 2026-12-07: caught in self-review before it ran, then Codex F1
+for the cross-account case; [`github.ts`](https://github.com/raycast/extensions/blob/main/extensions/github-repository-search/src/lib/github.ts) `cacheScope`.)*
+
 ## Why This Matters
 
 The unifying property is that **no static gate can see any of these**. Each is a correct-looking
@@ -165,7 +224,7 @@ is bundled but readable, and every claim above came from it.
 
 ## When to Apply
 
-Check all four whenever a component using `useCachedPromise` is added or changed, and specifically:
+Check all six whenever a component using `useCachedPromise` is added or changed, and specifically:
 
 - **The moment the same component renders for many rows.** That is when behavior 1 becomes live,
   and it is the cheapest to check: does the args array contain the value that varies?
@@ -173,6 +232,8 @@ Check all four whenever a component using `useCachedPromise` is added or changed
   key symmetry — writer and reader must derive the identical key, or the cache is permanently
   useless while every gate stays green.
 - **Whenever an error branch decides what renders.** Behavior 2 plus the one-surface rule.
+- **Whenever an input drives the fetch** (a search bar, a filter). Behavior 5: tag outcomes with their input.
+- **Whenever the fetch needs a credential.** Behavior 6: the token stays out of the args.
 
 ## Examples
 
