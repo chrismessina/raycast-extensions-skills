@@ -154,7 +154,7 @@ cat > .prettierrc <<'EOF'
 }
 EOF
 
-printf 'node_modules\ndist\nraycast-env.d.ts\n.DS_Store\n' > .gitignore
+printf 'node_modules\ndist\nraycast-env.d.ts\n.DS_Store\n.claude/settings.local.json\n' > .gitignore   # rx mcp writes only where the extension's own .gitignore keeps that file out of a Store PR
 printf '# <Human Title>\n\n<one paragraph: what it does and what it needs>\n' > README.md
 printf '# <Human Title> Changelog\n\n## [Initial Version] - {PR_MERGE_DATE}\n' > CHANGELOG.md   # keep the placeholder; Raycast stamps it
 ```
@@ -171,11 +171,14 @@ npm run build                              # generates raycast-env.d.ts, then bu
 npx tsc --noEmit                           # the type gate
 npm run lint                               # ESLint through the flat config above
 node "<plugin>/scripts/rx.mjs" preflight   # Store readiness, with the plugin preset
+node "<plugin>/scripts/rx.mjs" mcp apply   # keep the user's unneeded MCP servers out of this project
 ```
 
 `rx preflight` emits every check; on a fresh scaffold many are `N/A` (not published, no `metadata/`, no shortcuts, no preferences) and that is fine. Only two **FAIL** ids are permitted: `screenshots` (a `view` command has no `metadata/*.png` yet; `ship` or `screenshots` supplies them) and `icon-size`, only while the icon is not a 512×512 PNG. Any other FAIL is a scaffold defect: fix it here.
 
-**The completion boundary, stated once:** scaffold ends when build, `tsc`, lint and `rx preflight` have all run and every FAIL is one of those two permitted ids. Until then the extension does not exist for `develop`; from then on, every edit is `develop`'s. A scaffold that hasn't built and linted is not a scaffold — it's a guess.
+`rx mcp apply` adds the user's stored list of MCP servers to switch off (`rx mcp setup` creates it) to the project's `.claude/settings.local.json` as `deniedMcpServers`. It reports `N/A` and changes nothing when no list is stored, so it never blocks a scaffold. A `FAIL mcp-gitignore` means the `.gitignore` above lost its `.claude/settings.local.json` line: a scaffold defect. Tell the user that a server this extension needs can be re-enabled with `node "<plugin>/scripts/rx.mjs" mcp allow "<name>"`.
+
+**The completion boundary, stated once:** scaffold ends when build, `tsc`, lint, `rx preflight` and `rx mcp apply` have all run, every preflight FAIL is one of those two permitted ids, and `rx mcp apply` exited 0 (PASS, WARN and N/A only). Resolve and rerun any FAIL or ERROR from it, such as a lock left by an earlier run or a malformed stored list, before calling the scaffold complete. Until then the extension does not exist for `develop`; from then on, every edit is `develop`'s. A scaffold that hasn't built and linted is not a scaffold — it's a guess.
 
 ## Output location
 
