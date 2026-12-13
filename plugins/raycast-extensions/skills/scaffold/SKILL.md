@@ -178,11 +178,25 @@ node "<plugin>/scripts/rx.mjs" mcp apply   # keep the user's unneeded MCP server
 
 `rx mcp apply` adds the user's stored list of MCP servers to switch off (`rx mcp setup` creates it) to the project's `.claude/settings.local.json` as `deniedMcpServers`. It reports `N/A` and changes nothing when no list is stored, so it never blocks a scaffold. A `FAIL mcp-gitignore` means the `.gitignore` above lost its `.claude/settings.local.json` line: a scaffold defect. Tell the user that a server this extension needs can be re-enabled with `node "<plugin>/scripts/rx.mjs" mcp allow "<name>"`.
 
-**The completion boundary, stated once:** scaffold ends when build, `tsc`, lint, `rx preflight` and `rx mcp apply` have all run, every preflight FAIL is one of those two permitted ids, and `rx mcp apply` exited 0 (PASS, WARN and N/A only). Resolve and rerun any FAIL or ERROR from it, such as a lock left by an earlier run or a malformed stored list, before calling the scaffold complete. Until then the extension does not exist for `develop`; from then on, every edit is `develop`'s. A scaffold that hasn't built and linted is not a scaffold — it's a guess.
+## Commit the scaffold
+
+Once the checks above pass, make the extension a git repository with the scaffold as its first commit. `rx stale`, `rx gates` and `develop` keep their state in the repository, and stop with `ERROR git … is not in a git repository` without one. First run `git rev-parse --is-inside-work-tree`: when it succeeds (it prints `true`, or `false` inside a `.git` directory), the folder already lives inside a repository, so skip this section (no `git init`, no commit) and tell the user.
+
+```bash
+git init                                   # the user's init.defaultBranch names the branch
+# Run any new-repository setup the user's own instructions require (commit hooks, for example) here, before the first commit.
+git add -A
+git status --short                         # only scaffold files: no node_modules, dist, raycast-env.d.ts or .claude/settings.local.json
+git commit -m "Scaffold <Human Title>"
+```
+
+When the commit fails to sign (a locked signing agent, for example), leave the files staged, tell the user in one line, and retry when they say signing is available. Never bypass signing.
+
+**The completion boundary, stated once:** scaffold ends when build, `tsc`, lint, `rx preflight` and `rx mcp apply` have all run, every preflight FAIL is one of those two permitted ids, `rx mcp apply` exited 0 (PASS, WARN and N/A only), and the first commit exists. Resolve and rerun any FAIL or ERROR from `rx mcp apply`, such as a lock left by an earlier run or a malformed stored list, before calling the scaffold complete. Two states also meet the boundary, and the report names them: the folder already lived in a repository, or the commit is staged and waiting on signing. Until then the extension does not exist for `develop`; from then on, every edit is `develop`'s. A scaffold that hasn't built and linted is not a scaffold — it's a guess.
 
 ## Output location
 
-Scaffold into a standalone working dir. If you keep the extension in its own GitHub repo, create it **after** the first merge — it is not a prerequisite for submitting.
+Scaffold into a standalone working dir; it becomes a local git repository at the first commit above. If you keep the extension in its own GitHub repo, create the remote **after** the first merge — it is not a prerequisite for submitting.
 
 ## Hands off
 
