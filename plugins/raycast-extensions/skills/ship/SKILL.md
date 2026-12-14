@@ -431,6 +431,40 @@ if `git diff --quiet <base> upstream/main -- ":(top)extensions/<name>"` exits 0:
 `git tag -a "__raycast_latest_publish_ext/<name>__" -m "baseline" <base>`. Ray moves it with
 `git tag -f` once the push succeeds (2.9.0; instagram-media-downloader #32858: fixed on the first retry).
 
+**Known failure — a standalone mirror with no publish tag reports `some contributions are available`.**
+The tag exists only in the checkout that last ran `ray publish`, so the first publish from a mirror
+(`chrismessina/raycast-<name>`) has none. Unless a `__raycast_latest_pull_ext/<name>__` tag exists and
+the published extension still matches it (that skips the check), ray then checks out the mirror's root
+commit (`git rev-list --max-parents=0 HEAD`), copies the published extension over it (copy only: files
+the published copy lacks are left alone; `.github`, `node_modules`, `raycast-env.d.ts` and the other
+paths in its copy exclusion list are skipped), runs `git add .`, and calls any change git then sees a
+contribution. In a mirror the root
+commit is the extension's first commit, so every change published since then counts as a
+contribution. `pull-contributions` from there would merge against that root commit, where a hunk
+your later work changed back to root text silently takes the published lines. Seed the tag instead,
+**only after `rx stale` is clean**:
+
+1. Find the commit whose files equal the published copy. Usually that is the mirror's latest
+   `chore: sync from upstream raycast/extensions` commit. Check each candidate:
+   `W=$(mktemp -d); git archive <c> | tar -x -C "$W"; diff -rq -x .git -x node_modules -x .github "$PUB_DIR" "$W"`.
+   Lines saying `Only in <your copy>` don't matter (the copy deletes nothing). Every other line is a
+   candidate to inspect, not a verdict: it matters only if git would see it after the copy (a
+   gitignored, untracked file or an excluded path does not). A tracked file that differs is either an
+   upstream edit made after the sync or a sign that you picked the wrong commit.
+2. Confirm it is an ancestor (`git merge-base --is-ancestor <c> HEAD`), then
+   `git tag -a "__raycast_latest_publish_ext/<name>__" -m "baseline" <c>`.
+3. If step 1 left differing files, re-running the publish still stops with "contributions available".
+   Commit, then run `pull-contributions` and `rx contributions`, as described above. The merge base is
+   now the tagged sync commit, so the incoming changes are merged against your later work: some may
+   merge cleanly, so read the merge result, not only the conflicts. Then re-run the gates and the
+   audit, because HEAD moved.
+
+*(Bookface #35104, 2026-12-13: no tag in the mirror. The tag went on the sync commit `1e47e47`, which
+differed from the published copy only in `package.json` and `package-lock.json` (an upstream
+dependency bump). `pull-contributions` then conflicted only on the lockfile, which was `OURS-SAFE`;
+the second publish went through. The mechanism was read from `@raycast/api` 2.16.2
+`publish-to-public-repo.js`.)*
+
 After every publish: `rx pr verify` (author, head, draft, open, **base**: a `pr-base` FAIL is the
 diverged-fork-main case, [`raycast-store-pr-base-diverged-fork-main`](../../learnings/workflow-issues/raycast-store-pr-base-diverged-fork-main.md))
 and `rx pr files` (every path under `extensions/<name>/`), then the `rx publication record`
