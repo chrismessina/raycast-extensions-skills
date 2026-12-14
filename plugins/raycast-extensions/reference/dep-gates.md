@@ -49,7 +49,7 @@ rows are in the table.
 | `@chrismessina/raycast-kit` | **`^0.3.0`** (moved 2026-11-04) | — | `cosign` (first adopter of `onErrorToast` and the `cause` chain, which the failure-toast rules rely on; no breaking changes, so `^0.2.0` → `^0.3.0` is a version bump only); `threads` first adopted the `bytes` subpath (0.2.0). Also satisfies the 2.x peer prerequisite (≤ 0.1.3 declared `^1.0.0`; it fails *softly*, see below) |
 | `@chrismessina/raycast-downloader` | **`^0.1.5`** (moved 2026-09-17) | — | `fathom`. Every release 0.1.0 → 0.1.5 fixes a distinct resume-path corruption that exits 0 with a plausible file size; below the floor it corrupts files. Peer range `^1.0.0 \|\| ^2.0.0`: no companion bump for 2.x |
 | `eslint` | `^9` | `^10` | `airbuddy` (10.5.0), `tesla-energy` (10.1.0) |
-| `typescript` | `^5.9` | `^6` | `airbuddy` (6.0.3), `tesla-energy` (6.0.2) |
+| `typescript` | `^5.9` | `~6.0` | `airbuddy` (6.0.3), `tesla-energy` (6.0.2), `video-downloader` (6.0.3). **Add `"types": ["node"]` to `tsconfig.json` in the same change**: TypeScript 6 defaults `types` to `[]`, so `@types/node` stops loading and `node:` imports fail with TS2591. **Pin `~6.0`, not `^6`**: `@raycast/eslint-config` 2.2.0 (latest as of 2026-12-13) declares peer `typescript >=4.8.4 <6.1.0`, so a 6.1 release would be outside its range |
 | `@raycast/eslint-config` | `^2.1` | `^2.2` | `airbuddy` (2.2.0) |
 | `prettier` | `^3` | — | fleet-wide |
 | `@types/react` | `^19`, resolving to `19.3.0` with `@raycast/api` 2.10.0 | — | 2.10.0 peer-pins `@types/react 19.3.0` and `@types/node 26.6.5`. A second 19.0.x copy makes Raycast components used as JSX fail with TS2786; bump it in the same change as the API. Receipts: `docs/reference/raycast-api-changelog.md` § 2.10.0 |

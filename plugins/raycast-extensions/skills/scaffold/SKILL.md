@@ -71,8 +71,10 @@ npm init -y
 # A new extension starts on 2.x — the preset's `dependencies.api.new` policy, floor 2.1.0;
 # `rx api-floor` FAILs a new extension that resolves to 1.x. Never `^2.0`: 2.0.3 and 2.0.4
 # are missing `Icon.Quicklink`. `dep-gates.md` owns the current leading edge.
+# TypeScript is pinned to `~6.0`: @raycast/eslint-config 2.2.0 declares peer
+# `typescript <6.1.0`, so an unpinned install takes a version outside that range.
 npm install '@raycast/api@^2.1'
-npm install --save-dev @raycast/eslint-config eslint prettier @ianvs/prettier-plugin-sort-imports typescript @types/node @types/react
+npm install --save-dev @raycast/eslint-config eslint prettier @ianvs/prettier-plugin-sort-imports 'typescript@~6.0' @types/node @types/react
 ```
 
 Then write the manifest. **These fields are required and are what a reviewer checks first** — `name` must be the kebab-case Store slug and match the directory:
@@ -130,7 +132,8 @@ cat > tsconfig.json <<'EOF'
     "esModuleInterop": true,
     "skipLibCheck": true,
     "jsx": "react-jsx",
-    "resolveJsonModule": true
+    "resolveJsonModule": true,
+    "types": ["node"]
   }
 }
 EOF
