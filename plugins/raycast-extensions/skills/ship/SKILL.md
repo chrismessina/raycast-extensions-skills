@@ -437,7 +437,7 @@ every route: a merge git committed by itself is reopened first.
    on the PNGs would have reverted the new shots.)*
    `contribution-result` FAIL `COMPOSITE`: the incoming side is the published copy and the result
    matches neither ours nor incoming (whether git or a hand edit produced it). Read the delta. Restore ours
-   (the command in the detail: `git checkout <ours> -- <path>`, or `git rm --cached -- <path>` when
+   (the command in the detail: `git checkout <ours> -- <path>`, or a guarded `git rm -f -- <path>`, which deletes the file, when
    ours has no such path) only once ours is shown to supersede
    that published content. When the delta holds a published fix ours lacks, keep the merge clean
    and carry the fix after it: save the merged file outside the repo, restore ours in the merge so
