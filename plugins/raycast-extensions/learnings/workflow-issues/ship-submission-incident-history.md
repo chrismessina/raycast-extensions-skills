@@ -485,7 +485,7 @@ This is routine, not a problem with your code. **Before running it, prove your w
 recoverable and find out whether there is a real contribution at all:**
 
 ```bash
-# 1. Commit first. pull-contributions starts a MERGE in your working tree.
+# 1. Commit first; this operation starts a MERGE in your working tree.
 git status --porcelain    # must be clean; commit before proceeding
 
 # 2. Is there actually an upstream change to THIS extension? Compare blob SHAs;

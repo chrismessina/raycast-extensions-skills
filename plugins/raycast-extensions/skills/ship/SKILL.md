@@ -491,14 +491,14 @@ every route: a merge git committed by itself is reopened first.
    fix you saved in step 3, and **re-run `rx gates` and the audit**: the tree changed, so the
    earlier receipt is stale, and the guard would refuse it anyway.
 
-**Known failure — `git checkout .` / `pathspec '.' did not match`** during the contributions check:
-the first publish of an already-published extension from a monorepo clone with no local
-`__raycast_latest_publish_ext/<name>__` tag, so ray falls back to the repo's root commit (raycast's
-2021 initial commit, where the extension does not exist). The tag decides what ray treats as a
-contribution, so seed it **only after `rx stale` is clean**, on your branch's base commit, and only
-if `git diff --quiet <base> upstream/main -- ":(top)extensions/<name>"` exits 0:
-`git tag -a "__raycast_latest_publish_ext/<name>__" -m "baseline" <base>`. Ray moves it with
-`git tag -f` once the push succeeds (2.9.0; instagram-media-downloader #32858: fixed on the first retry).
+**Never publish or pull contributions from a raycast/extensions checkout.** ray treats the
+repository as the extension's own history: in a monorepo clone with no local publish tag it falls
+back to raycast's 2021 root commit (`git checkout .` / `pathspec '.' did not match` during the
+contributions check), and its tags land on the monorepo. `rx guard` blocks both commands there
+(LitoMore, Raycast, 2026-12-14: "Forked Extension and npm run publish commands are incompatible";
+`extensions-sparse`, 2026-08-07 and 2026-10-30). Work from the extension's standalone repository:
+the mirror, or its own local repo. The Route B mirror flow, which commits in a monorepo checkout
+with plain git, is the `raycast-mirror` plugin's and never runs these commands.
 
 **Known failure — a standalone mirror with no publish tag reports `some contributions are available`.**
 The tag exists only in the checkout that last ran `ray publish`, so the first publish from a mirror

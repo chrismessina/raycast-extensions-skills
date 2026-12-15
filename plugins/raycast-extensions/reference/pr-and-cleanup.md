@@ -172,7 +172,7 @@ Once the PR shows `merged=<date>`, in order; each step is skippable when it does
    tracks the mirror and has nothing the branch lacks, the message prints the two commands that land the branch on that upstream
    (for a `main` tracking `origin/main`: `git push origin refs/heads/<branch>:refs/heads/main && git fetch .
    refs/heads/<branch>:refs/heads/main`; push first, no branch switch), and its details list the commits ahead of that local base, the
-   whole release included. Run them with Chris's go-ahead; the mirror's `main` otherwise stays
+   whole release included. Run them with Chris's go-ahead; that upstream otherwise stays
    behind the Store. While the cleanup commit is only planned (`--dry-run`) it prints no command; otherwise its message says why there is no command.
 3. **Sweep the local feature branch** once step 2 is on the remote. Integrate it into local
    `main` first: the feature tip (with the date-stamp commit) is usually pushed as `HEAD:main`
