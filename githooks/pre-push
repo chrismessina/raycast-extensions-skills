@@ -26,6 +26,9 @@
 set -eu
 
 unset RX_DEV
+# git exports GIT_DIR (and may export these) to a hook run from a linked worktree; the tests make
+# their own temp repos, and an inherited GIT_DIR sends rx's writes into this repo instead.
+unset GIT_DIR GIT_WORK_TREE GIT_INDEX_FILE
 
 # The export directory is removed on every exit path: success, failure, `set -e` and signals.
 tmp=""
