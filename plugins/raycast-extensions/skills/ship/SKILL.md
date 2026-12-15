@@ -549,7 +549,7 @@ the three-round and no-re-review bounds are that skill's.
 - `post-merge-adopt` FAIL `changed upstream after the merge` → someone else changed the file since: `pull-contributions`.
 - `changed here since the merge` → the local file moved on; adopt by hand.
 - `post-merge-signing` FAIL → the rx key is not registered on GitHub; hand Chris the two `gh` commands it prints. They need him: `gh auth refresh` is interactive.
-- `post-merge-push` WARN → it did not push, and says why.
+- `post-merge-push` WARN → it did not push, and says why. N/A on a local feature branch → once the cleanup commit exists and local `main` (or else `master`) tracks the mirror with nothing the branch lacks, it prints the two commands that land the branch on the mirror and lists the commits ahead of that local base; run them with Chris's go-ahead. Otherwise it says why; push yourself.
 
 The rx key is the one sanctioned signer besides 1Password, and only for this command's commit. It is not a bypass. Never pass it to any other commit. Then refresh "open" wording in docs this session wrote, and on a new extension's first release run `setup-mirror.sh`: [`reference/pr-and-cleanup.md`](../../reference/pr-and-cleanup.md) *Post-merge cleanup*.
 

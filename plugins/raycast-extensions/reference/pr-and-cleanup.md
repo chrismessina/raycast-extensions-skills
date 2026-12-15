@@ -167,7 +167,13 @@ Once the PR shows `merged=<date>`, in order; each step is skippable when it does
    into a submission (`ship`, CHANGELOG).
 2. **Push.** `rx post-merge` pushes its commit to the branch's upstream (the mirror), but only
    when that push sends exactly the one cleanup commit. When it WARNs (other unpushed commits, a
-   remote that moved, several push URLs), push yourself after looking.
+   remote that moved, several push URLs), push yourself after looking. A local feature branch
+   has no upstream, so it is N/A. Once the cleanup commit exists, and local `main` (or else `master`)
+   tracks the mirror and has nothing the branch lacks, the message prints the two commands that land the branch on that upstream
+   (for a `main` tracking `origin/main`: `git push origin refs/heads/<branch>:refs/heads/main && git fetch .
+   refs/heads/<branch>:refs/heads/main`; push first, no branch switch), and its details list the commits ahead of that local base, the
+   whole release included. Run them with Chris's go-ahead; the mirror's `main` otherwise stays
+   behind the Store. While the cleanup commit is only planned (`--dry-run`) it prints no command; otherwise its message says why there is no command.
 3. **Sweep the local feature branch** once step 2 is on the remote. Integrate it into local
    `main` first: the feature tip (with the date-stamp commit) is usually pushed as `HEAD:main`
    while local `main` is behind, so `git branch -d` would refuse it. `git switch main && git merge
