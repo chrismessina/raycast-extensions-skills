@@ -798,8 +798,10 @@ heading, `description` keeps its trailing period, `label` has none.
 **ID:** `logger-strict-redaction` · **Applies:** self-authored, installed logger 1.5.0+
 
 Logger 1.5.0 reads a second preference, `strictRedaction`: standard redaction masks values by
-*name*, strict also masks every URL query string and fragment. The user holds the switch because
-the user is the one who knows a log is about to leave the machine. Declare it verbatim, next to
+*name*, strict also masks every URL query string and fragment. From **2.0.0, email addresses are
+masked only under strict**: standard prints them, because an email-shaped string is not always
+personal data (a Mastodon handle is `user@instance`). The user holds the switch because the user
+is the one who knows a log is about to leave the machine. Declare it verbatim, next to
 `verboseLogging`, in every self-authored extension whose **installed** logger is 1.5.0+:
 
 ```json
@@ -808,14 +810,19 @@ the user is the one who knows a log is about to leave the machine. Declare it ve
   "type": "checkbox",
   "required": false,
   "title": "Strict Redaction",
-  "label": "Also hide URL query strings and fragments in logs",
+  "label": "Also hide emails, URL queries and fragments",
   "description": "Turn on before reproducing an issue, then share only the new log lines.",
   "default": false
 }
 ```
 
-This is UI copy in `package.json`, so it ships — fold it into the next PR that touches the
-extension. In an extension you do **not** author, leave it alone.
+The label changed on 2026-12-17 to name emails; the earlier label, "Also hide URL query strings
+and fragments in logs", now reports. This is UI copy in `package.json`, so it ships — fold it into
+the next PR that touches the extension. In an extension you do **not** author, leave it alone.
+
+**Bumping to 2.0:** an extension that logs user records and relied on the default to hide emails
+must declare this preference or set `enableRedaction: "strict"` in its `LoggerConfig`. Check what
+it logs before bumping; for anything else the bump is lockfile-only.
 
 - **Audit:** `rx preflight`: `logger-strict-redaction` must pass. **Report, do not block** on an
   extension still pinned below 1.5.0 — bumping the logger is its own change.

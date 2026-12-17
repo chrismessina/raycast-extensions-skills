@@ -491,7 +491,7 @@
               "type": "checkbox",
               "required": false,
               "title": "Strict Redaction",
-              "label": "Also hide URL query strings and fragments in logs",
+              "label": "Also hide emails, URL queries and fragments",
               "description": "Turn on before reproducing an issue, then share only the new log lines.",
               "default": false
             }
