@@ -653,11 +653,14 @@ test("e2e: the plugin preset holds out AGENTS.md, CONCEPTS.md, CLAUDE.md and HAN
   await withTempDir(async (cache) => {
     const root = join(cache, "ext");
     fakeExtension(root);
-    const git = (/** @type {string[]} */ args) => execFileSync("git", args, { cwd: root, encoding: "utf8" });
+    // Identity and signing go on each command, never into a config file: under a git hook
+    // GIT_DIR is exported, and `git config` would write into the real repository's config.
+    const git = (/** @type {string[]} */ args) =>
+      execFileSync("git", ["-c", "user.email=test@example.com", "-c", "user.name=Test", "-c", "commit.gpgsign=false", ...args], {
+        cwd: root,
+        encoding: "utf8",
+      });
     git(["init", "-q", "-b", "main"]);
-    git(["config", "user.email", "test@example.com"]);
-    git(["config", "user.name", "Test"]);
-    git(["config", "commit.gpgsign", "false"]);
     git(["add", "-A"]);
     git(["commit", "-q", "-m", "init"]);
     const RULED = ["AGENTS.md", "CONCEPTS.md", "CLAUDE.md", "HANDOFF.md"];
