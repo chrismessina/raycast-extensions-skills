@@ -24,8 +24,7 @@ node -e 'console.log(Object.keys(require("./v230/package/oclif.manifest.json").c
 ## 2.18.0 — 2026-12-17 · **`showHUD` takes actions; two `AI.Model` deprecations, one rename**
 
 Diffed against **2.17.1** (2026-12-15); the pair is adjacent in publish order. Runtime claims were
-checked against **Raycast.app 2.18.0.0**. (2.16.2, 2.17.0 and 2.17.1 have no entry here yet: this
-pass did not diff them.) No files were added or removed. `types/index.d.ts` gained 21 lines and lost
+checked against **Raycast.app 2.18.0.0**. No files were added or removed. `types/index.d.ts` gained 21 lines and lost
 4. `dist/types/` is byte-identical. No command or flag moved; `oclif.manifest.json`, `package.json`
 and `dist/commands/version/index.js` changed only in their version fields.
 
@@ -58,11 +57,13 @@ a `no-view` command returns.
 
 ### Bundles
 
-`bundle`, `publish-to-store` and `archive.js` grew 19–24 KB. The new strings (`maxGlobstarRecursion`,
-`"pattern has too many extglobs"`, `windowsPathsNoEscape`, `lru-cache:metrics`) are glob-matcher and
-cache internals, consistent with a bumped bundled dependency; this pass did not identify which
-package or version. `lint` and `validate` grew about 950 bytes each with no new natural-language
-strings or identifiers: growth unexplained.
+`bundle`, `publish-to-store` and `archive.js` grew 19–24 KB. Two strings are new
+in all three: `"pattern has too many extglobs"` and `"lru-cache:metrics"`. (`maxGlobstarRecursion`
+and `windowsPathsNoEscape` also appear in the probe output but were already in 2.17.1; only their
+surroundings moved.) Both new strings are glob-matcher and cache internals, consistent with a bumped
+bundled dependency; this pass did not identify which package or version. `lint` and `validate` grew
+951 bytes each. The quoted-string probes found nothing new there (renamed minified bindings aside),
+so that growth is unexplained.
 
 ### The failure-HUD fix (vendor prose only)
 
@@ -76,9 +77,12 @@ The 2.18.0.0 frontend (`frontend/main-window-*.js`) has `Copy Error` primary act
 Two claims of ours rest on the old behavior. `/Users/messina/Developer/GitHub/chrismessina/raycast-tailscale/src/lib/errors.ts:88` says a toast
 shown while the window is closed "turns into a HUD and drops its actions", and
 `reportWindowlessFailure` opens Run Doctor instead for that reason. house-style
-`no-hud-before-actions` says the fallback HUD renders no actions. The release note implies the
-fallback HUD *did* show Copy Error / Copy Logs and they were dead once the command exited. Neither
-claim has been re-tested on 2.18.0.0.
+`no-hud-before-actions` said the fallback HUD renders no actions. The release note implies the
+fallback HUD *did* show Copy Error / Copy Logs and they were dead once the command exited. The
+2.18.0.0 frontend agrees on the shape: a toast shown while the window is hidden is presented as a
+HUD that keeps its actions (`XBe` → `QBe`), and `q0e` strips `primaryAction` / `secondaryAction`
+from a session's toast when `subscribeSessionEnded` fires. house-style now says so. Neither the
+tailscale comment nor the rule has been re-tested by running a command on 2.18.0.0.
 
 ---
 
@@ -154,8 +158,8 @@ dated December 15, 2026; fetched 2026-12-17). Extension and widget items, verbat
 
 None of the widget items changes the `Widget` types: these are app-side, and the diffs neither
 confirm nor contradict them. "Fixed extension widgets that refresh often blanking out" matters for
-any widget with a short `interval`: on an app before 2.17, a blank card on reload is the app, not
-the extension.
+any widget with a short `interval`: an app before 2.17 has a reported bug that blanks such cards on
+reload, so reproduce a blank card on 2.17 or later before blaming the extension.
 
 **Derivation:** `rx api-diff 2.16.2 2.17.0` (rx 0.7.3). The icon count is
 `grep -cE '^\+ +[A-Za-z0-9]+ = "'` over the declaration diff (85, no other `+` lines). The

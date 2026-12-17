@@ -578,12 +578,17 @@ The Copy-Error rule is silently defeated in `no-view` commands by a single earli
 pieces of documented behavior compose into a trap:
 
 1. `showHUD` **closes the main Raycast window** — its stated purpose, not a side effect.
-2. `showToast` **degrades when the window is closed** — to a HUD or a system notification; both
-   are non-interactive.
-3. Neither fallback renders actions, so `primaryAction` / `secondaryAction` are **dropped**.
+2. `showToast` **degrades when the window is closed**, to a HUD or a system notification.
+3. Its actions do not survive the command. In the Raycast.app 2.18.0.0 frontend a toast shown
+   while the window is hidden is presented as a HUD that keeps `primaryAction` /
+   `secondaryAction`, but they are **stripped when the extension's session ends** (`q0e`, on
+   `subscribeSessionEnded`), which in a `no-view` command is right after it returns. Before 2.18
+   they stayed on screen and did nothing (Raycast's 2.18 release note: "Fixed Copy Error and
+   Copy Logs doing nothing on an extension's failure HUD after the command finished"). Either
+   way, the user cannot use them.
 
 The code reads correct — the actions sit right there in the `showToast` call — and they never
-render. **Only a human running the command sees it.**
+work. **Only a human running the command sees it.**
 
 - **Before `@raycast/api` 2.18.0, HUDs could not carry actions.** `showHUD(title, options)` accepted
   only `clearRootSearch` and `popToRootType`, so for an extension below `^2.18.0` "add an action to
@@ -825,7 +830,9 @@ and fragments in logs", now reports. This is UI copy in `package.json`, so it sh
 the next PR that touches the extension. In an extension you do **not** author, leave it alone.
 
 **Bumping to 2.0:** an extension that logs user records and relied on the default to hide emails
-must declare this preference or set `enableRedaction: "strict"` in its `LoggerConfig`. Check what
+must set `enableRedaction: "strict"` in its `LoggerConfig`. Declaring this preference is not
+enough: it defaults to `false`, so it only lets a user opt in, and emails are logged until they
+do. Check what
 it logs before bumping; for anything else the bump is lockfile-only.
 
 - **Audit:** `rx preflight`: `logger-strict-redaction` must pass. **Report, do not block** on an
