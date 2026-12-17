@@ -585,8 +585,12 @@ pieces of documented behavior compose into a trap:
 The code reads correct — the actions sit right there in the `showToast` call — and they never
 render. **Only a human running the command sees it.**
 
-- **HUDs cannot carry actions at all.** `showHUD(title, options)` accepts only `clearRootSearch`
-  and `popToRootType`. "Add an action to the HUD" is never the fix — the fix is to stop using a HUD.
+- **Before `@raycast/api` 2.18.0, HUDs could not carry actions.** `showHUD(title, options)` accepted
+  only `clearRootSearch` and `popToRootType`, so for an extension below `^2.18.0` "add an action to
+  the HUD" is never the fix; the fix is to stop using a HUD. 2.18.0 added `primaryAction` and
+  `secondaryAction` (`HUDAction { title, onAction }`, see `docs/reference/raycast-api-changelog.md`
+  in the skills repo). This rule still requires a toast for now: whether a HUD action fires after a
+  `no-view` command has returned is untested.
 - **If a `no-view` command offers any action on completion** — Show in Finder, Open, Copy Error,
   Retry — use a **Toast for the whole flow**: animated toast up front, mutate `message`/`title` for
   progress, terminal toast at the end. No `showHUD` anywhere in that command's path, *including

@@ -21,6 +21,158 @@ node -e 'console.log(Object.keys(require("./v230/package/oclif.manifest.json").c
 
 ---
 
+## 2.18.0 — 2026-12-17 · **`showHUD` takes actions; two `AI.Model` deprecations, one rename**
+
+Diffed against **2.17.1** (2026-12-15); the pair is adjacent in publish order. Runtime claims were
+checked against **Raycast.app 2.18.0.0**. (2.16.2, 2.17.0 and 2.17.1 have no entry here yet: this
+pass did not diff them.) No files were added or removed. `types/index.d.ts` gained 21 lines and lost
+4. `dist/types/` is byte-identical. No command or flag moved; `oclif.manifest.json`, `package.json`
+and `dist/commands/version/index.js` changed only in their version fields.
+
+**Fleet impact:** none required. No `src/` under `~/Developer/GitHub/chrismessina/*` references the
+deprecated or renamed `AI.Model` members (searched 2026-12-17). An extension that wants HUD actions
+needs `"@raycast/api": "^2.18.0"`. That breaks the house-style claim that a HUD cannot carry actions
+(`plugins/raycast-extensions/reference/house-style.md`, `no-hud-before-actions`), corrected the same
+day.
+
+### `showHUD`: `primaryAction` and `secondaryAction`
+
+New exported `interface HUDAction { title: string; onAction: () => void }`. `showHUD`'s options gain
+`primaryAction?: HUDAction` ("Selecting it dismisses the HUD") and `secondaryAction?: HUDAction`
+("shown alongside the primary action in the HUD menu"). `HUDAction` has no `style` and no
+`shortcut`, unlike `Toast.ActionOptions`.
+
+The 2.18.0.0 runtime shim (`…/Resources/api/node_modules/@raycast/api/index.js`) implements it: with
+neither option set it sends the old `showHUD` message unchanged. With either, it registers each
+`onAction` under `hud_<id>_onPrimaryAction` / `hud_<id>_onSecondaryAction`, plus an `onHide`
+callback that unregisters all three. So an action can only fire while the extension's process is
+still alive to receive the callback. This pass did not run a command to see how long that is after
+a `no-view` command returns.
+
+### `AI.Model`
+
+- `OpenAI_GPT-6_Astra` and `OpenAI_GPT-6.2_Astra` moved to the deprecated block, both pointing to the
+  new `OpenAI_GPT-6.3_Astra` (`openai-gpt-6.3-astra`). Their ids are unchanged.
+- `Vercel_Muse_Ember` is deprecated in favor of `Vercel_Muse_Ember_1.1`. **Both resolve to the same
+  id, `gateway-meta/muse-ember`**: a rename, not a new model.
+
+### Bundles
+
+`bundle`, `publish-to-store` and `archive.js` grew 19–24 KB. The new strings (`maxGlobstarRecursion`,
+`"pattern has too many extglobs"`, `windowsPathsNoEscape`, `lru-cache:metrics`) are glob-matcher and
+cache internals, consistent with a bumped bundled dependency; this pass did not identify which
+package or version. `lint` and `validate` grew about 950 bytes each with no new natural-language
+strings or identifiers: growth unexplained.
+
+### The failure-HUD fix (vendor prose only)
+
+Raycast's app release note for 2.18 ([raycast.com/changelog/macos/2-18](https://www.raycast.com/changelog/macos/2-18),
+as relayed by Chris on 2026-12-17; not fetched in this pass) says: *"Extensions: Fixed Copy Error
+and Copy Logs doing nothing on an extension's failure HUD after the command finished."* These diffs
+neither confirm nor contradict it: the fix is app-side, and no 2.17 app was installed to compare.
+The 2.18.0.0 frontend (`frontend/main-window-*.js`) has `Copy Error` primary actions on its own
+`variant: "failure"` HUDs, but this pass did not trace which code path the fix changed.
+
+Two claims of ours rest on the old behavior. `/Users/messina/Developer/GitHub/chrismessina/raycast-tailscale/src/lib/errors.ts:88` says a toast
+shown while the window is closed "turns into a HUD and drops its actions", and
+`reportWindowlessFailure` opens Run Doctor instead for that reason. house-style
+`no-hud-before-actions` says the fallback HUD renders no actions. The release note implies the
+fallback HUD *did* show Copy Error / Copy Logs and they were dead once the command exited. Neither
+claim has been re-tested on 2.18.0.0.
+
+---
+
+## 2.17.1 — 2026-12-15 · **nothing new; see 2.17.0**
+
+Diffed against **2.17.0** (published the same day, 14:17 UTC; 2.17.1 at 17:08 UTC); the pair is
+adjacent. `api-diff` reports `only version fields changed`: `package.json`, `oclif.manifest.json`
+and `dist/commands/version/index.js`. No functional change.
+
+---
+
+## 2.17.0 — 2026-12-15 · **85 new `Icon` members; shared-dependency splitting hardened**
+
+Diffed against **2.16.2** (2026-12-11); the pair is adjacent in publish order. Runtime claims were
+checked against **Raycast.app 2.18.0.0** (no 2.17 app was installed). No files were added or
+removed. `types/index.d.ts` gained 85 lines and lost none. `dist/types/` is byte-identical. No
+command or flag moved. `engines.node` is unchanged.
+
+**Fleet impact:** none required. An extension that uses one of the new icons needs
+`"@raycast/api": "^2.17.0"`. No `src/` under `~/Developer/GitHub/chrismessina/*` uses them yet
+(searched 2026-12-17 for a sample: `Avocado`, the `Window*` positions, `Signal*Of3`, `StarFilled`).
+
+### `Icon`: 85 members added, none removed
+
+All 85 added lines are `Icon` enum members; nothing was renamed or deprecated. Raycast's 2.17 app
+note says the same number (below). The groups that matter for the fleet:
+
+- **Window positions:** `WindowTopLeft`, `WindowTopCenter`, `WindowTopRight`, `WindowMiddleLeft`,
+  `WindowMiddleRight`, `WindowCenter`, `WindowBottomLeft`, `WindowBottomCenter`,
+  `WindowBottomRight`, `WindowLayout`, plus `AppWindowActive` and `OpenInWindow`.
+- **Arrows:** `ArrowCircleClockwise`, `ArrowCircleCounterclockwise`, `ArrowLeftRight`,
+  `ArrowUpDown`, `ArrowReturn`, `ArrowRightSidebar`, `ArrowsCompressWidth`, `ArrowsExpandWidth`,
+  `ArrowsLeftRight`.
+- **Git and branches:** `GitBranch`, `Branch`, `Branched`, `BranchToChild`, `BranchToParent`.
+- **Variants of existing icons:** `Globe02`/`03`, `Important02`/`03`, `Info02`, `Shield02`–`04`,
+  `Livestream02`, `Lamp2`, `Video2`, `StarFilled`, `Signal1Of3`/`2Of3`/`3Of3`, `Wind0`–`2`,
+  `MagnifyingGlassPlus`/`Minus`, `MenuSmall`, `WrenchDisabled`, `HardDriveXMark`.
+- **Quirk:** `Avocado = "avacado-16"`. The misspelled id matches the app's own symbol
+  (`id="avacado"` in the 2.18.0.0 `frontend/icons-*.js`), so the icon renders. Do not "fix" the
+  string in a local copy.
+
+The 2.18.0.0 shim (`…/Resources/api/node_modules/@raycast/api/index.js`) contains the new ids
+(`window-top-left-16`, `avacado-16` checked).
+
+### `dist/utils/shared-dependencies.js`: two fixes in how the build splits shared imports
+
+The `build`, `develop`, `bundle` and `publish` bundles each grew about 246 bytes, the same change
+inlined. Read from the minified source:
+
+- **Specifiers ending in `/` or containing `*` are now skipped.** A new guard
+  (`function H(e){return!e.endsWith("/")&&!e.includes("*")}`) marks such an import as not
+  splittable, so it stays in the command's own bundle.
+- **Emitted subpath file names are escaped.** Each path segment after the package name now goes
+  through a function that replaces `"#%*:<>?\|~` with `~` plus the character's two-digit hex code,
+  and escapes a segment that is exactly `.`, `..` or `node_modules` (any case) the same way.
+
+`bin/run.cmd` (the Windows launcher) switched from LF to CRLF line endings: same three lines, 31 →
+34 bytes. Together these suggest Windows build work; this pass did not confirm what motivated them.
+
+### Vendor prose (Tier 3)
+
+Raycast's app note for 2.17 ([raycast.com/changelog/macos/2-17](https://www.raycast.com/changelog/macos/2-17),
+dated December 15, 2026; fetched 2026-12-17). Extension and widget items, verbatim:
+
+- "Extensions can now use 85 more of Raycast's icons, including arrows and window positions"
+  (**confirmed** by the diff above).
+- "Hovering a failed widget's status (subtitle) lets you read the full error in a tooltip"
+- "Fixed Show Widget Error appearing twice in a widget's actions"
+- "Fixed extension widgets that refresh often blanking out each time they reload"
+- "Fixed local development extensions losing their commands after importing from Raycast v1"
+- "Fixed development extensions no longer refreshing in the background after being reinstalled
+  with their settings kept"
+
+None of the widget items changes the `Widget` types: these are app-side, and the diffs neither
+confirm nor contradict them. "Fixed extension widgets that refresh often blanking out" matters for
+any widget with a short `interval`: on an app before 2.17, a blank card on reload is the app, not
+the extension.
+
+**Derivation:** `rx api-diff 2.16.2 2.17.0` (rx 0.7.3). The icon count is
+`grep -cE '^\+ +[A-Za-z0-9]+ = "'` over the declaration diff (85, no other `+` lines). The
+shared-dependency claims come from diffing the two `shared-dependencies.js` files with
+identifiers normalized, then reading the new functions in place.
+
+---
+
+## 2.16.2 — 2026-12-11 · **nothing new; see 2.16.0**
+
+Diffed against **2.16.1** (2026-12-10); the pair is adjacent. `api-diff` reports
+`only version fields changed`: `package.json`, `oclif.manifest.json` and
+`dist/commands/version/index.js`. No functional change. It shipped the same day as the Raycast 2.16
+app release that made widgets public.
+
+---
+
 ## 2.13.0 — 2026-11-18 · **four new `AI.Model` members, one deprecation; nothing else**
 
 Diffed against **2.12.1** (2026-11-13); the pair is adjacent in publish order. Runtime claims were

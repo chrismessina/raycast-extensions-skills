@@ -59,8 +59,10 @@ await showHUD(`Checked out PR #${pullRequest.number} (detached HEAD)`); // close
 - **Keep the HUD to one short line.** It truncates; the first version here ("…on a detached HEAD
   (git switch -c <name> to keep work)") cut off mid-sentence. Move the how-to into the form's `info`
   tooltip, where it can be read before acting.
-- **A HUD carries no actions.** If the user needs Copy Error, Open or Retry, keep the window open
-  and use a toast, as `no-hud-before-actions` describes.
+- **A HUD carried no actions before `@raycast/api` 2.18.0**, which added `primaryAction` and
+  `secondaryAction` to `showHUD`. Until those are tested after a `no-view` command returns: if the
+  user needs Copy Error, Open or Retry, keep the window open and use a toast, as
+  `no-hud-before-actions` describes.
 - Failure paths are unaffected when they return before the window closes: the failure toast stays.
 
 Reference: [`CheckoutPullRequestForm.tsx`](https://github.com/raycast/extensions/blob/main/extensions/github/src/components/CheckoutPullRequestForm.tsx).
