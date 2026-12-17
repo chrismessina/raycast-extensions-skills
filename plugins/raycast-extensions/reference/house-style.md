@@ -579,23 +579,25 @@ pieces of documented behavior compose into a trap:
 
 1. `showHUD` **closes the main Raycast window** — its stated purpose, not a side effect.
 2. `showToast` **degrades when the window is closed**, to a HUD or a system notification.
-3. Its actions do not survive the command. In the Raycast.app 2.18.0.0 frontend a toast shown
-   while the window is hidden is presented as a HUD that keeps `primaryAction` /
-   `secondaryAction`, but they are **stripped when the extension's session ends** (`q0e`, on
-   `subscribeSessionEnded`), which in a `no-view` command is right after it returns. Before 2.18
-   they stayed on screen and did nothing (Raycast's 2.18 release note: "Fixed Copy Error and
-   Copy Logs doing nothing on an extension's failure HUD after the command finished"). Either
-   way, the user cannot use them.
+3. Its actions are **short-lived and version-dependent**. Read from the Raycast.app 2.18.0.0
+   bundles, not observed by running a command: a toast shown while the window is hidden is
+   presented as a HUD that keeps `primaryAction` / `secondaryAction` (frontend `XBe` → `QBe`).
+   Unloading a user-initiated command waits while a HUD or settled toast still has actions, for at
+   most 30 s (backend `busy`, `waitForActions`, `BIo=3e4`), and the frontend strips the actions
+   when the session ends (`q0e`). So on 2.18.0.0 they work for up to 30 s after the command
+   returns. Behavior on older builds is not established from any artifact.
 
-The code reads correct — the actions sit right there in the `showToast` call — and they never
-work. **Only a human running the command sees it.**
+The code reads correct — the actions sit right there in the `showToast` call — and the user may
+get a 30-second window or nothing, depending on the Raycast build. **Only a human running the
+command sees it.**
 
 - **Before `@raycast/api` 2.18.0, HUDs could not carry actions.** `showHUD(title, options)` accepted
   only `clearRootSearch` and `popToRootType`, so for an extension below `^2.18.0` "add an action to
   the HUD" is never the fix; the fix is to stop using a HUD. 2.18.0 added `primaryAction` and
   `secondaryAction` (`HUDAction { title, onAction }`, see `docs/reference/raycast-api-changelog.md`
-  in the skills repo). This rule still requires a toast for now: whether a HUD action fires after a
-  `no-view` command has returned is untested.
+  in the skills repo). This rule still requires a toast for now: a HUD action, like a fallback
+  toast's, lives at most 30 s after a `no-view` command returns (step 3), and that has not been
+  tested by running a command.
 - **If a `no-view` command offers any action on completion** — Show in Finder, Open, Copy Error,
   Retry — use a **Toast for the whole flow**: animated toast up front, mutate `message`/`title` for
   progress, terminal toast at the end. No `showHUD` anywhere in that command's path, *including

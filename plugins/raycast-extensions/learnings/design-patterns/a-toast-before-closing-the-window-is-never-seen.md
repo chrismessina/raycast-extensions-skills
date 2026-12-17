@@ -43,8 +43,8 @@ Pull Request form (raycast/extensions [#34606](https://github.com/raycast/extens
 a detached HEAD, and Chris only ever saw the animated progress toast that preceded it.
 
 This is the reverse of house-style `no-hud-before-actions` (`../../reference/house-style.md`): there
-an early `showHUD` closes the window, so a later toast becomes a HUD whose actions are unusable
-once the command ends; here the window closes
+an early `showHUD` closes the window, so a later toast becomes a HUD whose actions live at most
+30 s after the command returns (Raycast.app 2.18.0.0, read from the bundles); here the window closes
 under a toast that was already shown.
 
 ## Guidance

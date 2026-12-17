@@ -77,12 +77,14 @@ The 2.18.0.0 frontend (`frontend/main-window-*.js`) has `Copy Error` primary act
 Two claims of ours rest on the old behavior. `/Users/messina/Developer/GitHub/chrismessina/raycast-tailscale/src/lib/errors.ts:88` says a toast
 shown while the window is closed "turns into a HUD and drops its actions", and
 `reportWindowlessFailure` opens Run Doctor instead for that reason. house-style
-`no-hud-before-actions` said the fallback HUD renders no actions. The release note implies the
-fallback HUD *did* show Copy Error / Copy Logs and they were dead once the command exited. The
-2.18.0.0 frontend agrees on the shape: a toast shown while the window is hidden is presented as a
-HUD that keeps its actions (`XBe` → `QBe`), and `q0e` strips `primaryAction` / `secondaryAction`
-from a session's toast when `subscribeSessionEnded` fires. house-style now says so. Neither the
-tailscale comment nor the rule has been re-tested by running a command on 2.18.0.0.
+`no-hud-before-actions` said the fallback HUD renders no actions. The release note is about
+failure HUDs, and does not say how extension-created toast actions behaved before 2.18. What the
+2.18.0.0 bundles show (read, not run): a toast shown while the window is hidden is presented as a
+HUD that keeps its actions (frontend `XBe` → `QBe`); unloading a user-initiated command waits while
+a HUD or settled toast has actions, for at most 30 s (backend `busy`, `waitForActions`,
+`BIo=3e4`); and `q0e` strips the actions when the session ends. So on 2.18.0.0 those actions work
+for up to 30 s after a `no-view` command returns. house-style now says so. Neither the tailscale
+comment nor the rule has been re-tested by running a command.
 
 ---
 
@@ -168,7 +170,7 @@ identifiers normalized, then reading the new functions in place.
 
 ---
 
-## 2.16.2 — 2026-12-11 · **nothing new; see 2.16.0**
+## 2.16.2 — 2026-12-11 · **nothing new: a version bump over 2.16.1**
 
 Diffed against **2.16.1** (2026-12-10); the pair is adjacent. `api-diff` reports
 `only version fields changed`: `package.json`, `oclif.manifest.json` and
