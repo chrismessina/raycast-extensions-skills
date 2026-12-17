@@ -80,10 +80,11 @@ shown while the window is closed "turns into a HUD and drops its actions", and
 `no-hud-before-actions` said the fallback HUD renders no actions. The release note is about
 failure HUDs, and does not say how extension-created toast actions behaved before 2.18. What the
 2.18.0.0 bundles show (read, not run): a toast shown while the window is hidden is presented as a
-HUD that keeps its actions (frontend `XBe` → `QBe`); unloading a user-initiated command waits while
-a HUD or settled toast has actions, for at most 30 s (backend `busy`, `waitForActions`,
-`BIo=3e4`); and `q0e` strips the actions when the session ends. So on 2.18.0.0 those actions work
-for up to 30 s after a `no-view` command returns. house-style now says so. Neither the tailscale
+HUD that keeps its actions (frontend `XBe` → `QBe`); unloading a user-initiated command first drains
+pending callbacks (up to 5 s), then waits while a HUD or settled toast has actions, up to 30 s
+(backend `busy`, `waitForActions`, `BIo=3e4`); and `q0e` strips the actions when the session ends.
+So on 2.18.0.0 those actions keep working for about 30 s after a `no-view` command returns, not to
+an exact deadline. house-style now says so. Neither the tailscale
 comment nor the rule has been re-tested by running a command.
 
 ---
