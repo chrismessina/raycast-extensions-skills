@@ -52,6 +52,11 @@ In this order:
 2. A nearly finished item: an open draft, then a merged PR owed its cleanup.
 3. Work in progress, most recent activity first.
 
+**"Catch me up on <extension>":** run `status --ext "$SLUG" --json` and answer the way a session recap
+reads, in two or three sentences: what the work is for (`For`), where it was left off (each checkout's
+`Left off`, `Unreleased` and `Handoff` in `data.checkouts`), and the next step and whose it is (`Next`).
+Don't list the fields. The user can get the same from rx alone with `status --ext <slug> --ai`.
+
 For that row, read its goal where `goalSource` says it came from (the PR, `CHANGELOG.md` or
 `package.json`), and `HANDOFF.md` in `checkout` when there is one. A goal such as `Initial Version` or
 `Update <name> extension` says nothing: read the PR body, the entry's bullets or the description, and say
