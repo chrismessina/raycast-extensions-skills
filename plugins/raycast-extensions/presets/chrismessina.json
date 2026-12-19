@@ -372,7 +372,7 @@
     },
     {
       "id": "toast-no-id",
-      "title": "A toast has no id — `hide()` and mutation act on whatever is on screen NOW",
+      "title": "A toast handle is not an id — `hide()`, and on older Raycast builds mutation, act on whatever is on screen NOW",
       "anchor": "../reference/house-style.md#toast-no-id",
       "tag": "both",
       "applies": true,
@@ -392,7 +392,7 @@
     },
     {
       "id": "toast-window-copy",
-      "title": "Toast copy never says \"this window\" — a toast is a detached HUD",
+      "title": "Toast copy never says \"this window\" — a toast is not tied to the window",
       "anchor": "../reference/house-style.md#toast-window-copy",
       "tag": "both",
       "applies": true,
@@ -1093,11 +1093,11 @@
     },
     {
       "id": "toast-no-id",
-      "question": "Does the extension satisfy `toast-no-id` (A toast has no id — `hide()` and mutation act on whatever is on screen NOW)?"
+      "question": "Does the extension satisfy `toast-no-id` (A toast handle is not an id — `hide()`, and on older Raycast builds mutation, act on whatever is on screen NOW)?"
     },
     {
       "id": "toast-window-copy",
-      "question": "Does the extension satisfy `toast-window-copy` (Toast copy never says \"this window\" — a toast is a detached HUD)?"
+      "question": "Does the extension satisfy `toast-window-copy` (Toast copy never says \"this window\" — a toast is not tied to the window)?"
     },
     {
       "id": "store-description",

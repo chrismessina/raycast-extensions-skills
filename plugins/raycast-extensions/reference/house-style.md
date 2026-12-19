@@ -592,17 +592,30 @@ The code reads correct — the actions sit right there in the `showToast` call �
 get a window of about 30 seconds or nothing, depending on the Raycast build. **Only a human running the
 command sees it.**
 
-- **Before `@raycast/api` 2.18.0, HUDs could not carry actions.** `showHUD(title, options)` accepted
-  only `clearRootSearch` and `popToRootType`, so for an extension below `^2.18.0` "add an action to
-  the HUD" is never the fix; the fix is to stop using a HUD. 2.18.0 added `primaryAction` and
-  `secondaryAction` (`HUDAction { title, onAction }`, see `docs/reference/raycast-api-changelog.md`
-  in the skills repo). This rule still requires a toast for now: a HUD action, like a fallback
-  toast's, stays live only for the unload wait after a `no-view` command returns (step 3), and
-  that has not been tested by running a command.
-- **If a `no-view` command offers any action on completion** — Show in Finder, Open, Copy Error,
-  Retry — use a **Toast for the whole flow**: animated toast up front, mutate `message`/`title` for
-  progress, terminal toast at the end. No `showHUD` anywhere in that command's path, *including
-  inside shared `lib/` helpers it calls* — that is where it hides.
+- **From `@raycast/api` 2.18.0 a HUD can carry the action itself** (ruled by Chris, 2026-12-17).
+  `showHUD(title, { primaryAction, secondaryAction })` takes `HUDAction { title, onAction }`
+  (`docs/reference/raycast-api-changelog.md` in the skills repo). A `no-view` command on
+  `^2.18.0`, **on a user-initiated launch** (`environment.launchType`; the 2.18.0.0 backend
+  throws "HUD actions are not available in tools or background no-view commands" for a background
+  launch, so an `"interval"` command run by hand qualifies), whose result is one short line plus a
+  quick follow-up (Copy Error, Undo, Open, Show in Finder), may end with that HUD instead of a
+  toast. The action lives only for the app's unload wait (step 3, about 30 s), so it suits a
+  follow-up, not a decision the user must stop and make. The `showHUD` call is still the **last**
+  feedback on that path: a toast after it is the trap above. On a lockfile below 2.18.0, `tsc`
+  rejects the options and `rx api-floor` WARNs (`api-floor-features`).
+- **No feedback outlives the unload wait.** A terminal toast's actions are stripped on the same
+  30 s schedule as a HUD's (step 3), window open or not. An action the user must be able to take
+  later belongs in a view command they stay in, not in `no-view` feedback.
+- **A background launch gets neither.** On 2.18.0.0 a command's `showToast` there throws "Toast
+  API is not available when command is launched in background", as a HUD action does. Branch on
+  `environment.launchType` and keep the background branch quiet (log, update state); give
+  feedback only on the user-initiated branch.
+- **Below `^2.18.0`, or when there is progress to show**,
+  use a **Toast for the whole flow**: animated toast up front, mutate `message`/`title` for
+  progress, terminal toast at the end. No `showHUD` anywhere before it in that command's path,
+  *including inside shared `lib/` helpers it calls* — that is where it hides. Below 2.18.0,
+  `showHUD` accepts only `clearRootSearch` and `popToRootType`: "add an action to the HUD" is not
+  available there.
 - **HUD stays correct** for instant, action-free confirmations: "Copied", "Pinned", "Moved to Trash".
 - **Accept the trade-off:** a Toast keeps the Raycast window open where a HUD dismisses it. That is
   the price of interactivity.
@@ -613,7 +626,7 @@ const toast = await showToast({ style: Toast.Style.Animated, title: "Downloading
 
 toast.message = `${filename} — ${percent}%`; // progress: mutate in place
 
-// Terminal state: the user ends up looking at a Toast, so the action survives.
+// Terminal state: the user ends up looking at a Toast whose action works until the unload wait ends (step 3).
 await toast.hide();
 await showToast({
   style: Toast.Style.Success,
@@ -624,8 +637,11 @@ await showToast({
 ```
 
 - **Audit:** for each command with `"mode": "no-view"` in `package.json`, walk its entry file **and
-  the `lib/` helpers it imports**. Flag any `showHUD` in a command that also builds a toast carrying
-  `primaryAction`/`secondaryAction`.
+  the `lib/` helpers it imports**. Flag any `showHUD` that can run **before** a toast carrying
+  `primaryAction`/`secondaryAction` on the same execution path. A success path that ends in a HUD
+  action and a separate catch path that shows a Copy Error toast are fine. Also flag a HUD action
+  below `^2.18.0`, and any toast or HUD action an `"interval"` command can reach without a
+  `launchType` check that keeps it off the background launch.
 - **Evidence:** 2026-08-07, `raycast-fetch`. The single-download completion toast carried both
   "Open File" and "Reveal in Finder"; neither ever appeared, because the progress helper opened
   with `showHUD`. It survived a code review, a house-style audit, and an adversarial Codex pass —
@@ -654,13 +670,21 @@ terminal Success toast directly, with no `Animated` phase at all.
   is Raycast's documented pattern and worked at the other sites in the same codebase — the defect
   was the spinner, not how the terminal state was set.
 
-### `[both]` A toast has no id — `hide()` and mutation act on whatever is on screen NOW
+### `[both]` A toast handle is not an id — `hide()`, and on older Raycast builds mutation, act on whatever is on screen NOW
 
 **ID:** `toast-no-id` · **Applies:** all
 
-A `Toast` handle reads like a reference to a specific toast. It is not: there is one toast slot,
-`showToast` replaces whatever occupies it, and `hide()` / property mutation act on whatever is
-visible *now*. Every bug below comes from code written as if the handle had identity.
+A `Toast` handle reads like a reference to a specific toast. For `hide()` it is not: there is one
+toast slot, `showToast` replaces whatever occupies it, and `hide()` sends `hideToast` with no
+identity, so it closes whatever is visible *now*. Every bug below comes from code written as if
+the handle had identity.
+
+**Mutation is different on Raycast.app 2.18.0.0** (read from the bundles, 2026-12-17, not observed
+by running a command): each handle queues its own requests, `updateToast` carries the handle's own
+`toast_<id>_onHide`, and the frontend (`W0e`) applies an update only when that id matches the toast
+on screen, dropping an update from a replaced handle. So on 2.18.0.0 a stale `toast.message = …`
+no longer lands on a newer toast. Older app builds did let it (rule 5's evidence), and users run
+older builds, so rules 3 and 5 still apply.
 
 **None of this is in the API docs**, which is why the rule exists. [Toast][t] documents `hide()`
 as `() => Promise<void>` and says nothing about identity, one-at-a-time, or rejection;
@@ -694,9 +718,10 @@ straight:
    *successful* operation into a visible failure. Fire and forget with a logged `.catch()`.
 5. **Finish an animated toast in place; do not replace it while it is still being updated.** Every
    property change (`toast.message = …`, `.title`, `.style`) sends Raycast an `updateToast` carrying
-   the handle's FULL options — its Animated style, title and Cancel action — with no id, unawaited
+   the handle's FULL options — its Animated style, title and Cancel action — unawaited
    (`setImmediate` → `postMessage`, read from the `@raycast/api/index.js` bundled inside
-   Raycast.app). Finishing by `showToast` puts a second kind of request in flight behind it, and
+   Raycast.app). On 2.18.0.0 a late update from a replaced handle is dropped (above); older builds
+   applied it, which is the failure described next. Finishing by `showToast` puts a second kind of request in flight behind it, and
    the two were seen to apply out of order: the progress update landed on top of the success
    toast. Finish the way Raycast's docs and 212 extensions do — set `style`, `title`,
    `message = undefined` and `primaryAction = undefined` on the same toast. (That updates to one
@@ -743,13 +768,18 @@ const { data } = usePromise(async () => {
   Cancel button on screen; `execBrewWithProgress` reported its exit as a progress message in the
   same tick `settle` replaced the toast with `showToast` (rule 5).
 
-### `[both]` Toast copy never says "this window" — a toast is a detached HUD
+### `[both]` Toast copy never says "this window" — a toast is not tied to the window
 
 **ID:** `toast-window-copy` · **Applies:** all
 
-A toast does not belong to a window. It renders as a floating pill with no frame, no title bar,
-and nothing around it the phrase could refer to — so copy that says "keep this window open",
-"close this window", or "in another window" points at something the user cannot see.
+A toast is not tied to the window the user is thinking of. On Raycast.app 2.18.0.0 (frontend `eVe`
+/ `XBe`, read from the bundles) where it appears is chosen when it opens: for the main window, an
+in-window toast while that window is visible and not compact, otherwise a floating HUD pill with
+no frame and no title bar. In compact window mode, an in-window toast is replaced by a HUD (or
+closed, once settled and more than 1.2 s past its last update) when the window's compact state
+changes (`nVe`). Either way the user does not see a toast as part of "this window", so copy
+that says "keep this window open", "close this window", or "in another window" often points at
+something the user cannot see.
 
 - **Say the app, or say the fact.** `"keep Raycast open"` is the instruction a user can act on.
   When the distinction is really between two *command instances* — which the user has no name for
@@ -1677,8 +1707,8 @@ rule reports a regression on code that just adopted a helper encoding it — see
 | Every failure toast carries a "Copy Error" action | `copy-error` | `both` | all | **block** | eslint `copy-error-pairing` (partial); judgment `copy-error` (partial) |
 | In a `no-view` command, never `showHUD` before a toast that carries actions | `no-hud-before-actions` | `both` | a `no-view` command | **block** | judgment `no-hud-before-actions` |
 | `Toast.Style.Animated` is a promise that work is in flight — never spin for a synchronous write | `animated-means-work` | `both` | all | **block** | judgment `animated-means-work` |
-| A toast has no id — `hide()` and mutation act on whatever is on screen NOW | `toast-no-id` | `both` | all | **block** | eslint `no-toast-hide-in-cleanup` (partial); judgment `toast-no-id` (partial) |
-| Toast copy never says "this window" — a toast is a detached HUD | `toast-window-copy` | `both` | all | **block** | judgment `toast-window-copy` |
+| A toast handle is not an id — `hide()`, and on older Raycast builds mutation, act on whatever is on screen NOW | `toast-no-id` | `both` | all | **block** | eslint `no-toast-hide-in-cleanup` (partial); judgment `toast-no-id` (partial) |
+| Toast copy never says "this window" — a toast is not tied to the window | `toast-window-copy` | `both` | all | **block** | judgment `toast-window-copy` |
 | Structured logging via `@chrismessina/raycast-logger` | `logger` | `both` | self-authored, makes web requests | **block** | rx `logger` |
 | The copy is fixed too — type this block verbatim | `logger-verbose-copy` | `both` | declares `verboseLogging` | **block** | rx `logger-verbose-copy` |
 | Logger 1.5.0+: declare `strictRedaction` beside `verboseLogging` | `logger-strict-redaction` | `both` | self-authored, installed `@chrismessina/raycast-logger` ≥ 1.5.0 | **report** | rx `logger-strict-redaction` |

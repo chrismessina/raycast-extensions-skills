@@ -6,7 +6,7 @@ metadata:
 ---
 # api-changelog
 
-Raycast ships `@raycast/api` to npm with **no changelog, no release notes, and no readable tags**. Its docs site keeps one — [developers.raycast.com/misc/changelog](https://developers.raycast.com/misc/changelog) — but it **skips releases** (fetched 2026-09-24: 2.5.0 present, 2.4.0 and 2.4.1 absent, so the Skills capability that shipped in the 2.4.0 CLI first appears there under 2.5.0). Treat it as Tier 3: leads to verify, never a source.
+Raycast ships `@raycast/api` to npm with **no changelog, no release notes, and no readable tags**. Its docs site keeps one — [developers.raycast.com/misc/changelog](https://developers.raycast.com/misc/changelog) — but it **skips releases** (fetched 2026-09-24: 2.5.0 present, 2.4.0 and 2.4.1 absent, so the Skills capability that shipped in the 2.4.0 CLI first appears there under 2.5.0). Treat it as Tier 3: leads to verify, never a source. The **app** release notes ([raycast.com/changelog/macos/2-18](https://www.raycast.com/changelog/macos/2-18), one page per minor) are the richer Tier-3 lead list: on the 2.16–2.18 pass they named the 85 new icons, the public widget launch and the failure-HUD fix that the docs changelog did not. Fetch the page for each app minor the npm window spans.
 This skill is the derivation. The answers change what the other skills do: 2.3.0 silently repointed AI model ids, and 2.4.0 added a whole extension capability (Skills). **Scope: `@raycast/api` only.** Every path, heuristic and output location below is specific to it. `@raycast/utils` and `@raycast/eslint-plugin` ship different layouts — the *method* transfers, the commands do not.
 
 <!-- learnings:start -->
@@ -93,6 +93,8 @@ comm -13 <(command grep -oE "$ID" "$OLDD/$F" | sort -u) <(command grep -oE "$ID"
   | command grep -iE '\.(ya?ml|json5?|md|toml)|config|^"\.' || echo "(no new file-ish identifiers)"
 ```
 
+Loop over the bundles with a glob, never by typing `dist/commands/publish/…`: the rx guard in rx 0.7.3 and earlier blocks any command with `publish` as a path segment. The probes take `F` relative to the package, so strip the prefix: `for P in "$NEWD"/dist/commands/*/index.js "$NEWD"/dist/utils/pub*/*.js; do F="${P#"$NEWD/"}"; …; done`. A string the probe lists as new is new only if it is absent from OLD: confirm with `command grep -c` on both sides before naming it (2.18.0: `maxGlobstarRecursion` looked new and was already in 2.17.1).
+
 The identifier probe is what surfaced `ai.yaml`, `ai.json5` and `SKILL.md` in 2.4.0. **Both probes generate leads; neither proves completeness.** They skip template literals, concatenated strings and short tokens, so an empty result means *this probe found nothing*. When a bundle grew materially and the probes come back empty, write "growth unexplained", not "no change".
 
 ## 4. Answer "what is it FOR" from the app
@@ -100,8 +102,12 @@ The identifier probe is what surfaced `ai.yaml`, `ai.json5` and `SKILL.md` in 2.
 The package tells you a feature exists; the installed app tells you what consumes it:
 
 ```bash
-command grep -rl "<the new token>" /Applications/Raycast.app/Contents/Resources/macos-app_RaycastDesktopApp.bundle/Contents/Resources/
+R=/Applications/Raycast.app/Contents/Resources/macos-app_RaycastDesktopApp.bundle/Contents/Resources
+rg -a -l "<the new token>" "$R"                       # which bundles
+rg -a -o '.{0,200}<the new token>.{0,200}' "$R/frontend/main-window-"*.js | head -3   # context
 ```
+
+Use `rg -a`: `backend/index.mjs` holds NUL bytes, so plain `grep`/`rg` call it binary and print no lines. Keep context bounded (`.{0,N}` with N ≤ 400) and use `rg`, not `grep -oE`: on the multi-megabyte single-line frontend bundles a `grep -oE '.{0,200}X.{0,200}'` ran past the 120 s tool timeout on the 2.18 pass. Read a minified function by name next (`rg -a -o 'function q0e\(.{0,300}'`); timeouts and other constants are usually `,NAME=3e4` assignments (`rg -a -o '[,;]BIo=[^,;]{0,40}'`).
 
 Layout as of Raycast **2.4.1.0** (re-check after an app update; not contractual): backend `…/Resources/backend/index.mjs`; frontend `…/Resources/frontend/main-window-*.js`; **the live `@raycast/api` runtime shim** `…/Resources/api/node_modules/@raycast/api/index.js`. The shim holds real values the npm package only types — `Keyboard.Shortcut.Common`'s bindings were found there and in no tarball (the npm package ships types with no `index.js`, so looking there returns nothing and feels like confirmation).
 
@@ -143,4 +149,5 @@ A finding nothing points at does not compound. Wire it in the same session you f
 | Keyboard / `Common` binding change | [`reference/keyboard-conventions.md`](../../reference/keyboard-conventions.md); `rx shortcuts runtime` re-records the table |
 | New extension capability (Skills, `ai.yaml`, `help.md`) | [`skills/scaffold`](../scaffold/SKILL.md) + `ship`'s weeding step |
 | New or changed lint/validate rule | [`skills/develop`](../develop/SKILL.md)'s house-style audit |
+| A new export, manifest key or `Icon` member an extension could use (its first version) | raycast-harness `src/rules/api-features.json`, which `rx api-floor` checks (`api-floor-features`) |
 | Dependency floor or breaking bump | [`reference/dep-gates.md`](../../reference/dep-gates.md) and the preset's `dependencies.api` floors |
