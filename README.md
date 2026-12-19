@@ -35,12 +35,13 @@ Skills are keyed to lifecycle **stages** (verbs), not roles, so their triggers d
 | **`raycast-pr-loop`** | "address the greptile feedback", "loop until 5/5" | Driving an already-submitted Store PR's automated reviewers (Greptile, plus any bot that joins it) until every one is clear: triage every finding (fix the valid, answer the invalid with receipts), re-publish, wait for the next round. Never marks the PR ready — that's your click. |
 | **`review-pr`** | "review this PR", a pasted `raycast/extensions/pull/<N>` URL | Reviewing **someone else's** submission: resolve their fork and branch, sparse-fetch only the touched extension, run it locally, report findings. |
 | **`screenshots`** | "take / update the screenshots", "the screenshots show my real data" | Store screenshots of an extension that shows personal data (a bank, a CRM, meetings, health) without real data in them: record scrubbed fixtures from your own account with `@chrismessina/raycast-faker` and replay them. Submits nothing — that's `ship`. |
+| **`fleet-status`** | "where are we?", "what's next?", "status of my extensions" | The overview: each open item's goal, stage and who has the next step, read from `rx status`; one recommendation; then the step you pick, handed to the skill that owns it. |
 
 The `develop` ↔ `ship` handoff is two-way: when `ship`'s read-only audit or Store feedback needs a code change, it hands back to `develop`.
 
 Shared references live in [`plugins/raycast-extensions/reference/`](plugins/raycast-extensions/reference/): `house-style.md` (the tagged convention checklist both the build and the audit read), `keyboard-conventions.md` (including where the linter, the runtime, and the docs disagree), `dep-gates.md`, `store-guidelines.md`, `readme-template.md`, `sparse-checkout-discipline.md`, `pr-and-cleanup.md`, and an `eslint-rules/` directory.
 
-> **Status:** v0.12.0 — all seven skills are authored and in use.
+> **Status:** v0.12.0 — all eight skills are authored and in use.
 
 ## Also in this repo
 

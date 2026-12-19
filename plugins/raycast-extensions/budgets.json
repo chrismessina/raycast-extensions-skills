@@ -2,6 +2,7 @@
   "skills": {
     "skills/api-changelog/SKILL.md": 220,
     "skills/develop/SKILL.md": 300,
+    "skills/fleet-status/SKILL.md": 120,
     "skills/raycast-pr-loop/SKILL.md": 220,
     "skills/review-pr/SKILL.md": 260,
     "skills/scaffold/SKILL.md": 220,
