@@ -180,6 +180,105 @@ app release that made widgets public.
 
 ---
 
+## 2.16.0 — 2026-12-10 · **`Widget` namespace: seven card templates; 2.16.1 is a pure version bump**
+
+Diffed against **2.15.1** (2026-12-03); the pair is adjacent in publish order. **2.16.1** (published
+the same day, 19:03 UTC) was diffed against 2.16.0: `api-diff` reports zero changed files beyond
+version fields, so it has no functional change. Runtime claims were checked against
+**Raycast.app 2.16.1.0**. No files were added or removed. `types/index.d.ts` grew by 363 lines and lost 1. The
+`lint`, `validate` and publish bundles changed, and so did `dist/utils/package-lock.js` and
+`oclif.manifest.json`. `engines.node` (`>=22.22.2`) and `peerDependencies` are unchanged.
+(2.14.x and 2.15.x have no entry here yet: this pass did not diff them.)
+
+**Fleet impact:** none until an extension adds a widget. Then it needs `"@raycast/api": "^2.16.0"`,
+because `Widget` is first exported in 2.16.0. Every 1.x extension (Tesla Energy is on
+`^1.104.11`) needs the 1.x → 2.x migration first, which is `develop`'s job and never `ship`'s.
+
+### `Widget`: new exported namespace
+
+`export declare namespace Widget` adds seven templates, `Charts`, `Gauges`, `List`, `Media`,
+`Stats`, `Status` and `Timer`, plus `EmptyState`. Every template's props extend
+`WidgetProps { isLoading: boolean; actions?: ReactNode }`. Item types:
+
+- `Charts.Item`: `title` and `points: (number | null)[] | { time: Date | number; value: number | null }[]`
+  are required. Optional: `accessories`, `color`, `min`, `max`, `referenceLine`, `start`, `end`.
+- `Gauges.Item`: `title` is required. Optional: `subtitle`, `value` (string), `fraction`, `icon`,
+  `color`, `isStale`, `tooltip`. `Gauges` takes `variant: "ring" | "dial"`.
+- `List.Item`: `title` is required. Optional: `subtitle` (`Widget.Text`), `accessories`, `icon`.
+  `List` takes `layout: "tiles" | "rows"`.
+- `Stats.Item`: `title` and `value` (both strings) are required. Optional: `fraction`, `color`,
+  `isStale`, `tooltip`.
+- `Media`: takes `media?: { title; position; observedAt; isPlaying; artist?; artwork?; duration?; appIcon? }`
+  and the handlers `onTogglePlayback`, `onNext` and `onPrevious`.
+- `Status`: `title` is required, `subtitle` is optional, and it takes no children.
+- `Timer`: `title` is required. Optional: `subtitle`, `endsAt`, `startedAt`, `duration`, `pausedAt`, `color`.
+- Item actions are a union type, `{ id: string; actions?: ReactNode } | { id?: string; actions?: never }`,
+  so a missing `id` on an item that has `actions` is a type error.
+
+### Manifest and CLI
+
+- The manifest's `widgets[]` JSON schema (`name`, `title`, `description`, `icon`, `interval`
+  matching `^(\d+)(s|m|h|d)$`, `preferences`) was **already present in the 2.15.1 lint bundle**.
+  2.16.0 keeps those fields and constraints and rewords several descriptions: the widget's own
+  (from availability in Widget Settings to availability above Root Search), the icon, title,
+  description and preferences labels, and `interval` ("…while Raycast is hidden…"). So a 2.15.1 CLI
+  already accepted a `widgets[]` entry, but `Widget` itself does not exist in 2.15.1's types.
+- `publish` gains a hidden flag, `--prebuilt`, described as "internal only". Ignore it.
+
+### Runtime
+
+The app 2.16.1.0 shim (`…/Resources/api/node_modules/@raycast/api/index.js`) contains
+`Widget.Charts`, `EmptyState`, `Gauges`, `List`, `Media`, `Stats`, `Status` and `Timer`. A grep
+for "internal builds" in the frontend bundles found no widget gate, only the existing debug-command
+and extension-bundle gates. That rules out one obvious gate pattern. It does not prove the feature
+is ungated.
+
+### `AI.Model`
+
+`Vercel_GLM-5.4` (`gateway-zai/glm-5.4`) was added. `Mistral_Codestral` moved to `@deprecated`
+("Use `AI.Model["Mistral_Large"]` instead") and still resolves to `mistral-codestral-latest`.
+
+### Vendor prose (Tier 3, fetched 2026-12-10, not verified by these diffs)
+
+The behavior rules below come only from the docs: [api-reference/widget](https://developers.raycast.com/api-reference/widget),
+[widgets/lifecycle](https://developers.raycast.com/widgets/lifecycle) and the
+[manual](https://manual.raycast.com/widgets).
+
+- Each run starts fresh, and a widget is stopped 5 s after its card is hidden.
+- A run must reach `isLoading={false}` within 30 s, and so must an action.
+- The shortest `interval` is 10 s, and it applies only while Raycast is hidden.
+- `Action.Push`, `SubmitForm` and `PickDate` are not supported. Toasts, HUDs, alerts, interactive
+  OAuth and `launchCommand(UserInitiated)` throw outside an action.
+- `updateCommandMetadata` is unavailable.
+- A card has at most 12 items and at most 120 chart numbers.
+- Users can add up to four widgets.
+
+Raycast's app note for 2.16 ([raycast.com/changelog/macos/2-16](https://www.raycast.com/changelog/macos/2-16),
+dated December 11, 2026, a day after this npm release; fetched 2026-12-17) is the public launch.
+Verbatim: "Widgets are also the biggest addition to the extensions API since we launched it."
+"Developers get ready-made layouts for lists, stats, charts, gauges, timers and media controls"
+"so any extension can ship a widget in a few lines of code." "Extensions can now build their own
+widgets". "You can add up to four in `Manage Widgets`, resize, rearrange and configure them."
+Built-in widgets include "Weather, My Schedule, Now Playing, Notes and AI Usage", shown "above your
+results in Root Search". Two extension fixes from the same note: "Fixed Fork Extension failing when
+GitHub limited download requests" and "Fixed Manage Extensions showing a missing development sources
+warning for Store extensions".
+
+The 2.7.x gates (*"Widgets require a Development or Internal build of @raycast/api."* in the CLI,
+*"Widgets are not supported in this build"* in the app) are absent from the 2.15.1, 2.16.0 and
+2.18.0 CLI bundles and from the Raycast.app 2.18.0.0 bundles (grepped 2026-12-17). `scaffold` now
+lists widgets as a capability with a `^2.16.0` floor.
+
+`raycast/extensions`'s `.greptile/config.json` (main, 2026-12-10) carries six widget rules:
+`widget-manifest`, `widget-loading`, `widget-actions`, `widget-setup-ui-in-actions`,
+`widget-empty-error-states` and `widget-data-and-design`.
+
+**Derivation:** `rx api-diff 2.15.1 2.16.0` and `rx api-diff 2.16.0 2.16.1` (the plugin's runner, rx 0.6.0). The
+manifest-schema claim comes from grepping both lint bundles for the `interval` pattern. Shim keys
+were checked by grepping the app's `index.js` for `Widget.*`.
+
+---
+
 ## 2.13.0 — 2026-11-18 · **four new `AI.Model` members, one deprecation; nothing else**
 
 Diffed against **2.12.1** (2026-11-13); the pair is adjacent in publish order. Runtime claims were
