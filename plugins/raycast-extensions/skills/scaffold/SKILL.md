@@ -25,6 +25,7 @@ Mechanical checks run through the plugin's `rx` runner (`<plugin>` = two levels 
 | When you are about to… | Read |
 |---|---|
 | add Swift (or any native helper) to a Raycast extension | [`raycast-swift-helper-built-from-source`](../../learnings/architecture-patterns/raycast-swift-helper-built-from-source.md) |
+| build a widget whose cards share a setting, load from more than one source, or let the user choose what a card shows | [`widget-cards-share-state-only-through-storage`](../../learnings/design-patterns/widget-cards-share-state-only-through-storage.md) |
 | call `useCachedPromise` / `useCachedState`, or branch on its `error` | [`use-cached-promise-caching-semantics`](../../learnings/design-patterns/use-cached-promise-caching-semantics.md) |
 | change the messages, state file or safety rules of a long-running helper an extension spawns | [`long-running-helper-outlives-extension-updates`](../../learnings/architecture-patterns/long-running-helper-outlives-extension-updates.md) |
 | drive a third-party Mac app through AppleScript or JXA | [`raycast-applescript-jxa-integration`](../../learnings/architecture-patterns/raycast-applescript-jxa-integration.md) |
