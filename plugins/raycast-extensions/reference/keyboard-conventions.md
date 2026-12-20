@@ -29,6 +29,13 @@ The dated history of which source was wrong when, and the extraction recipes for
 linter, are in
 [`keyboard-shortcut-sources-divergence-history`](../learnings/tooling-decisions/keyboard-shortcut-sources-divergence-history.md).
 
+## Menu bar items take no shortcut `[both]`
+
+Leave `shortcut` off every `MenuBarExtra.Item`, including where a `Common` member matches. The
+decision table below is for `Action`s in an ActionPanel. `rx` does not check this: grep any file
+that renders `MenuBarExtra` for `shortcut=`. *(Chris, 2026-12-19, mercury #35579: ⌘F and ⌘R showed
+beside Search Transactions… and Refresh.)*
+
 ## The decision table `[both]`
 
 Shortcut form is decided by TWO independent questions — do NOT conflate them:
