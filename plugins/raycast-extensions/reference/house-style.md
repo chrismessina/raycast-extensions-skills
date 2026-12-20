@@ -1472,6 +1472,10 @@ say only `description: string`); the evidence is Chris's own note at
 `https://github.com/chrismessina/raycast-airbuddy/blob/main/src/components/error-views.tsx#L43`.
 Repro: render a `List.EmptyView` with `description={"line one\nline two"}`.
 
+- **A widget's empty-state hint names the action, never "Press Return".** People don't know a
+  widget card can be selected, so "Press Return to…" tells them nothing. Name the action from the
+  card's own menu instead: `Manage Accounts to change`, `Refresh to try again`, `Choose Account to
+  change`. *(Chris, 2026-12-20, mercury #35579.)*
 - **A thrown error's message IS toast copy.** Without a message override or a custom error
   handler, `useCachedPromise` / `usePromise` failure toasts and `showFailureToast(error)` display
   `Error.message`, and `toast.message = error.message` displays it directly, so an `Error` thrown in
