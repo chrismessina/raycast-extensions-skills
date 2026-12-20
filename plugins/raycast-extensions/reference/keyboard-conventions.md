@@ -160,6 +160,10 @@ whose actions only toast their own name, 2026-11-18, while settling brew's Previ
 - **Raycast strips an explicit `⌘↵` from any action.** `ray develop` logs *"The `shortcut` prop
   provided to the Action `…` is reserved by Raycast and has been removed"*; a Store build drops it
   silently. The prop is dead, not a collision: the action ends up with no shortcut at all.
+- **`⌘A` (`Ctrl+A` on Windows) is reserved too, and stripped the same way.** Measured on Raycast
+  2.18.1 (video-downloader, 2026-12-20): a Select All action declaring `⌘A` logged the same
+  *"reserved by Raycast and has been removed"* line once per render. `rx shortcuts check` does not
+  know this yet (its reserved list is `↵`, `⌘↵`, `⌘⇧↵`), so it passes `⌘A`. Use `⌘⇧A` for Select All.
 - **A second action that declares its own key keeps `⌘↵` as well.** With the second action
   declaring `⌥⌘U`, `⌘↵` still ran it.
 - **The panel displays the declared key, not the default.** Brew's Upgrade All, second in Preview
