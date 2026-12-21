@@ -20,7 +20,7 @@ claude plugin update raycast-extensions   # then restart Claude Code
 
 A GitHub install is a copy kept in `~/.claude/plugins/cache/`; it changes only when you update it.
 
-`scaffold` builds on [`superpowers:brainstorming`](https://github.com/obra/superpowers) for ideation; the other skills have no plugin dependencies.
+`scaffold` builds on [`superpowers:brainstorming`](https://github.com/obra/superpowers) for ideation. `pre-handoff` runs `ce-simplify-code` and `ce-noslop` from [`compound-engineering`](https://github.com/EveryInc/compound-engineering-plugin) and a [Codex](https://github.com/openai/codex) review, and reports any of them that isn't installed as not run. The other skills have no plugin dependencies.
 
 ## Skills
 

@@ -19,8 +19,10 @@ A failure toast with a path in it (otty, 2026-11-13):
 ```ts
 // Before: four lines on screen
 `Otty CLI not found or not executable at “${path}”. Install Otty or update the Otty CLI Path preference.`
-// After: the path stays under Copy Error
-"Otty CLI not found. Check the Otty CLI Path preference."
+// After, as house style wants it: the result, one sentence to act on, the path under Copy Error
+title: "Otty CLI not found",
+message: "Check the Otty CLI Path preference.",
+primaryAction: { title: "Copy Error", onAction: () => Clipboard.copy(fullError) },
 ```
 
 A count that misleads (cosign, 2026-11-02): the success toast says "Showing 10 of 290 companies", not

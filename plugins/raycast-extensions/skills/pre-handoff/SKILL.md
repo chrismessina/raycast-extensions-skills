@@ -1,6 +1,6 @@
 ---
 name: pre-handoff
-description: Run before telling Chris a Raycast extension change is ready to try, done, or ready to ship, and before asking him to test anything by hand. Covers the steps he otherwise has to ask for one at a time (running the command for real, simplify, noslop, rx lint, Codex) and the hand-off message he can act on. Not for a mid-task checkpoint, and not for a one-line fix he asked for by name.
+description: Run before telling Chris a Raycast extension change is ready to try, done, or ready to ship, and before asking him to test anything by hand. Covers the steps he otherwise has to ask for one at a time (running the command for real, simplify, noslop, rx lint, Codex) and the hand-off message he can act on. Not for a mid-task checkpoint. A one-line fix he asked for by name can be handed over without it, but the branch still needs it before `ship`.
 metadata:
   stage: "4b — between develop and the hands-on test, and before ship"
 ---
@@ -13,6 +13,9 @@ those steps first.
 
 Run them in order. Each leaves one line of evidence for the hand-off message. When a step changes code,
 step 6 says what to run again.
+
+Steps 2 and 3 use the `compound-engineering` plugin and step 5 uses Codex. If one isn't installed, name that
+pass as **not run** in the hand-off. Don't stand in for it and call it done.
 
 ## Learnings to read first
 
@@ -31,8 +34,8 @@ you touched**, and also:
 
 - Run the library code once against **real** data: the real CLI, the real API, a real file on disk.
   Fixtures prove the parser; only real input proves the feature.
-- Read the dev console with the extension's debug logging on. A new code path that logs nothing is a
-  finding (house style `logger`).
+- Read the dev console. Where house style `logger` applies (self-authored, makes web requests), turn on
+  debug logging, and treat a new request path that logs nothing as a finding.
 
 Evidence: the commands you launched and the one thing you saw in each. If something can only be judged by
 eye (layout, color, icon), say so and put it first in the hands-on list. Don't write a test that appears
@@ -55,7 +58,12 @@ HUDs, empty views, preferences), and on README, CHANGELOG and PR text. Compare t
 node "<plugin>/scripts/rx.mjs" lint --extension-eslint   # <plugin> = two levels above this skill's base directory
 ```
 
-Fix each FAIL and WARN, or name it in the hand-off with the reason it stands. The flag lets rx run the
+- **Exit 0 or 1:** fix each WARN and FAIL, or name it in the hand-off with the reason it stands.
+- **Exit 2 (an ERROR):** quote the line. `tooling` means the extension has no eslint 9 or parser; report the
+  check as not run, and leave the eslint upgrade to `develop` (Intent 2) rather than doing it here. `input`
+  names a file that does not parse; fix it and run again.
+
+The flag lets rx run the
 extension's own installed eslint, as `npm run lint` does. Then run build, tsc and lint as `develop` lists them.
 
 ## 5. Codex

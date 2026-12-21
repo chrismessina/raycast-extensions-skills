@@ -233,9 +233,9 @@ hand the eyes-only list over.
 
 ### `[verify]` The hand-off names the result of simplify, noslop and Codex
 
-**ID:** `finishing-passes` · **Applies:** all
+**ID:** `finishing-passes` · **Applies:** the release changes code
 
-Before a change is handed over, three passes have run on it and the hand-off gives each result:
+Before a branch that changes code ships, three passes have run on it and the hand-off gives each result:
 `ce-simplify-code`, `ce-noslop` (UI strings, README, CHANGELOG, PR text) and a Codex review of the whole
 branch diff. [`pre-handoff`](../skills/pre-handoff/SKILL.md) steps 2, 3 and 5 run them.
 
@@ -1760,7 +1760,7 @@ rule reports a regression on code that just adopted a helper encoding it — see
 | Typecheck with `tsc --noEmit` — `ray lint` never typechecks, and a plain `ray build` does not either | `tsc-gate` | `both` | all | **block** | rx `tsc` |
 | `eslint-plugin-react-hooks` with `rules-of-hooks: error` is present | `react-hooks-lint` | `verify` | self-authored | **report** | judgment `react-hooks-lint` |
 | `madge --circular` runs as a `pretest` gate | `madge-cycles` | `verify` | self-authored | **report** | judgment `madge-cycles` |
-| The hand-off names the result of simplify, noslop and Codex | `finishing-passes` | `verify` | all | **block** | judgment `finishing-passes` |
+| The hand-off names the result of simplify, noslop and Codex | `finishing-passes` | `verify` | the release changes code | **block** | judgment `finishing-passes` |
 | Disable the Impeccable design hook — it is irrelevant to Raycast extensions | `impeccable-off` | `both` | Impeccable plugin installed | **report** | judgment `impeccable-off` |
 | An elapsed-time check uses `performance.now()`, never `Date.now()` | `monotonic-elapsed` | `both` | all | **block** | judgment `monotonic-elapsed` |
 | A readiness gate tracks *did prep finish* and *which items succeeded* separately | `readiness-gate` | `both` | background prep drives `isLoading` | **block** | judgment `readiness-gate` |

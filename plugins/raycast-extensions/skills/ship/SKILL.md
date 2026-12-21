@@ -204,7 +204,7 @@ as is marking a PR ready; **never write under `.git/rx/`** or hand-edit `receipt
    this branch, write one report line each, and map it in `reference/greptile-rules.md` as a separate plugin change. `rx guard` requires the receipt, the audit and the rules in use to agree.
    **Any FAIL blocks** (config and metadata fixes here, code to `develop`); **WARN lines are judgment**: fix, or say why each stands.
    Its last step, `rx-lint`, reports rx's own ESLint rules as WARNs, the FAIL-level ones included; a real `copy-error-pairing` or `no-toast-hide-in-cleanup` site fails its house-style entry.
-   If the branch changed code and [`pre-handoff`](../pre-handoff/SKILL.md) has not run on it, run that first: the `finishing-passes` entry needs its receipts.
+   **Entry condition:** a branch that changes code arrives with [`pre-handoff`](../pre-handoff/SKILL.md)'s results, which the `finishing-passes` entry records. Without them, stop before running gates and hand back to `develop`, which runs it; its fixes would stale the receipt.
 
    **Build, tsc and lint are separate gates**, run by `rx gates` as the steps `build`, `tsc` and
    `lint` in that order: `npm run build` first because it generates `raycast-env.d.ts`, then

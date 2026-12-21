@@ -119,7 +119,7 @@ Three steps, in this order, for all three intents. None is an interview: the bri
    - **Never `git add`, `commit`, `stash`, `checkout <path>`, `reset` or `pull` to "clean up"** — not even to make branching succeed. `git fetch` is safe; `pull`/`merge`/`rebase` touch the working tree and are not.
    - **No instruction either way?** Work on the current branch and say so in your report.
 
-If the ask genuinely needs shaping before code, that's `superpowers:brainstorming` — invoke it and come back. Otherwise build the bullet list as written.
+If the ask genuinely needs shaping before code, that's `superpowers:brainstorming` — invoke it and come back. Otherwise build the bullet list as written. **A new flow or surface gets its states wireframed and shown to Chris before any code** ([`../../reference/review-batch.md`](../../reference/review-batch.md)).
 
 ## Real examples Chris gives you stay out of the code (all three intents)
 

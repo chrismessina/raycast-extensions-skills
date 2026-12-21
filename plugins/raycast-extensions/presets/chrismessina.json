@@ -154,7 +154,9 @@
       "title": "The hand-off names the result of simplify, noslop and Codex",
       "anchor": "../reference/house-style.md#finishing-passes",
       "tag": "verify",
-      "applies": true,
+      "applies": {
+        "manual": "the release changes code"
+      },
       "severity": "block",
       "bindings": [
         {
