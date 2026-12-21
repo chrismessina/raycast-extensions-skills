@@ -67,8 +67,7 @@ New code conforms to House Style as it is written — the `[build]`, `[both]` an
 ```bash
 mkdir -p raycast-<name> && cd raycast-<name>
 npm init -y
-# Caret range, matching the ecosystem convention (verified 2026-07-29: every extension
-# in the fleet and upstream uses `^`). Do NOT use --save-exact.
+# Caret range, as every fleet and upstream extension uses (verified 2026-07-29). Never --save-exact.
 # A new extension starts on 2.x — the preset's `dependencies.api.new` policy, floor 2.1.0;
 # `rx api-floor` FAILs a new extension that resolves to 1.x. Never `^2.0`: 2.0.3 and 2.0.4
 # are missing `Icon.Quicklink`. `dep-gates.md` owns the current leading edge.

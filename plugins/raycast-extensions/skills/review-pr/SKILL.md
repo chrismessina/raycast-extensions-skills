@@ -12,12 +12,10 @@ pulls *someone else's* in, runs it, and reports. Its hazards: destructive checko
 
 ## Seam rules (do not cross)
 
-- **vs `ship`** — `ship` submits *your* extension and drives feedback *on* it; this reviews a PR
-  someone else authored.
+- **vs `ship`** — `ship` submits *your* extension and drives its feedback; this reviews someone else's PR.
 - **vs `develop`** — **read-and-run only**; never edit the contributor's code. A change you want is
   a review *comment*; a defect in *your own* extension goes to [`develop`](../develop/SKILL.md).
-- **vs `raycast-pr-loop`** — that loop is for PRs Chris opened. Greptile's rounds on a contributor's
-  PR belong to the contributor; do not run it here.
+- **vs `raycast-pr-loop`** — only for Chris's PRs; Greptile's rounds on a contributor's PR are theirs.
 - **Never run `npm run publish` from a review checkout.** Someone else's fork is not yours to publish.
 
 ## Hard rail
