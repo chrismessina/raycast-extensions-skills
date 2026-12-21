@@ -56,6 +56,7 @@ A command prints `VERDICT  check-id  message` lines and exits 0 (PASS/WARN/N/A o
 | drive a third-party Mac app through AppleScript or JXA | [`raycast-applescript-jxa-integration`](../../learnings/architecture-patterns/raycast-applescript-jxa-integration.md) |
 | fix something whose correctness is on screen: a toast, an icon, a color | [`rendered-output-is-invisible-to-code-review`](../../learnings/workflow-issues/rendered-output-is-invisible-to-code-review.md) |
 | fix two modules that share a data contract, or review a multi-commit branch task by task | [`bugs-concentrate-at-module-seams`](../../learnings/architecture-patterns/bugs-concentrate-at-module-seams.md) |
+| give a widget card or its items actions, or decide what a click on a widget does | [`widget-action-menus-and-clicks`](../../learnings/design-patterns/widget-action-menus-and-clicks.md) |
 | introduce a helper that encodes a rule an audit already greps for | [`audit-coupled-to-the-hand-written-form-of-a-rule`](../../learnings/workflow-issues/audit-coupled-to-the-hand-written-form-of-a-rule.md) |
 | launch `npm run dev`, stop a watcher, or report a change as exercised in Raycast | [`raycast-dev-loop-incidents`](../../learnings/workflow-issues/raycast-dev-loop-incidents.md) |
 | link from a Detail or List.Item.Detail to another record inside the same extension | [`raycast-deeplinks-open-from-metadata-not-markdown`](../../learnings/design-patterns/raycast-deeplinks-open-from-metadata-not-markdown.md) |
