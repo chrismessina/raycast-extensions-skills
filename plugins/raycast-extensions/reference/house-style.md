@@ -231,6 +231,17 @@ dark asset on a light ground. After any wave of UI work, run the extension (`npm
 open the changed commands before reporting — or say plainly that rendered output is unverified and
 hand the eyes-only list over.
 
+### `[verify]` The hand-off names the result of simplify, noslop and Codex
+
+**ID:** `finishing-passes` · **Applies:** all
+
+Before a change is handed over, three passes have run on it and the hand-off gives each result:
+`ce-simplify-code`, `ce-noslop` (UI strings, README, CHANGELOG, PR text) and a Codex review of the whole
+branch diff. [`pre-handoff`](../skills/pre-handoff/SKILL.md) steps 2, 3 and 5 run them.
+
+- **Audit:** the entry's evidence names each pass and its result for this branch. A pass that did not run
+  is a fail, not a skip; Chris decides whether to ship without it.
+
 ### `[both]` (conditional) Disable the Impeccable design hook — it is irrelevant to Raycast extensions
 
 **ID:** `impeccable-off` · **Applies:** Impeccable plugin installed
@@ -768,6 +779,19 @@ const { data } = usePromise(async () => {
   Cancel button on screen; `execBrewWithProgress` reported its exit as a progress message in the
   same tick `settle` replaced the toast with `showToast` (rule 5).
 
+### `[both]` A toast title or HUD is a few words about what happened
+
+**ID:** `toast-copy` · **Applies:** all
+
+A title or a HUD says what happened in a few words. The reason goes in a short message, or behind an
+action. A path, a git command or a server's text goes under Copy Error or in a form field's `info`, never
+in the title. A thrown error's message counts as toast copy (`empty-state-copy`).
+
+- **Audit:** `rx lint` → `toast-copy-length` warns above 60 characters of fixed text in a title or HUD and
+  above 100 in a message. It cannot measure interpolated text or read whether the words are the right
+  ones; the reading covers that. The limits are measured from past corrections, not a target length.
+- **Examples:** [`house-style-examples.md`](house-style-examples.md#toasts-and-huds-toast-copy).
+
 ### `[both]` Toast copy never says "this window" — a toast is not tied to the window
 
 **ID:** `toast-window-copy` · **Applies:** all
@@ -1299,6 +1323,31 @@ const [showDetail, setShowDetail] = useCachedState<boolean>("show-detail-<view>"
   `"Hide Sidebar"` (chosen from the flag) in the same view, and a `useCachedState`-backed flag in
   the `isShowingDetail` expression. A bare `isShowingDetail={true}`, a missing action, or a
   "Toggle Sidebar" title is a finding.
+  `rx lint` → `no-accessories-beside-detail` finds rows whose accessories ignore the flag that opens the
+  pane; it cannot see a row built in its own component. Examples:
+  [`house-style-examples.md`](house-style-examples.md#accessories-beside-an-open-detail-pane-toggle-sidebar).
+
+### `[both]` A dropdown filter remembers its choice across launches
+
+**ID:** `dropdown-persists` · **Applies:** a `List` or `Grid` has a search-bar dropdown
+
+Use `storeValue`. Raycast then saves and restores the choice itself. Control `value` only when the code
+must set it, keep it in `useCachedState`, and read `dropdown-mount-onchange` first: on mount Raycast calls
+`onChange` with the first item, which can overwrite the saved choice.
+
+- **Audit:** `rx lint` → `dropdown-remembers-choice` finds a dropdown with neither `storeValue` nor
+  `value`. Judgment: a controlled `value` backed by plain `useState` passes the lint and still forgets.
+
+### `[both]` View defaults: newest first, choices persist, a handed-over search shows its result
+
+**ID:** `view-defaults` · **Applies:** a list, grid or search view
+
+- Anything dated sorts newest first.
+- Sort order, grouping and view toggles persist across launches (`dropdown-persists` and `toggle-sidebar`
+  own the dropdown and the detail pane).
+- A search started from another command clears any saved filter that would hide its result.
+
+Chris may ask for a different default in one extension; record that in the audit entry.
 
 ### `[build]` Prefer `updateCommandMetadata` to surface menu-bar status in the command list
 
@@ -1501,7 +1550,8 @@ Repro: render a `List.EmptyView` with `description={"line one\nline two"}`.
   and any local wrapper passed via `additionalComponents`, across `"…"`, `{"…"}` and template
   literals; it checks literal values and template quasis only, not variables or concatenations. The
   audit backstop for an extension without the plugin: any `EmptyView` `description` whose string
-  literal contains an explicit `\n`. (b) judgment: any error `Detail` not using the `# Error`
+  literal contains an explicit `\n`. `rx lint` → `list-needs-empty-view` finds a `List` or `Grid` that
+  loads or searches in a file that names no empty view. (b) judgment: any error `Detail` not using the `# Error`
   heading form; overall description *length*.
 - **Why lint and not a shared `<EmptyView>` component** (decided 2026-07-25): a wrapper cannot stop
   anyone using `List.EmptyView` directly, `description: string` cannot express "contains no
@@ -1531,6 +1581,17 @@ Floating") makes the user open the app to find out what they just did.
   properties; once they existed, the toasts were upgraded to name the real state.)*
 - **Audit:** `[build]` judgment — success-toast titles on `toggle-*` commands with a bare
   `"Toggled"` / `"… Toggled"` and no on/off or named result.
+
+### `[both]` One verb per action
+
+**ID:** `verb-consistency` · **Applies:** all
+
+An action uses the same verb in its title, its confirmation and its toast. Match the verb to what the user
+thinks happened: uninstall a font, delete a download, clean up a cache. Use Raycast's words, or the
+wrapped tool's, before inventing one, and describe what the user will see, not the mechanism.
+
+- **Audit:** for each action you added or changed, read its title, confirmation and toast together.
+- **Examples:** [`house-style-examples.md`](house-style-examples.md#one-verb-per-action-verb-consistency).
 
 ### `[both]` Count-bearing copy uses correct singular/plural agreement — never `item(s)`
 
@@ -1699,6 +1760,7 @@ rule reports a regression on code that just adopted a helper encoding it — see
 | Typecheck with `tsc --noEmit` — `ray lint` never typechecks, and a plain `ray build` does not either | `tsc-gate` | `both` | all | **block** | rx `tsc` |
 | `eslint-plugin-react-hooks` with `rules-of-hooks: error` is present | `react-hooks-lint` | `verify` | self-authored | **report** | judgment `react-hooks-lint` |
 | `madge --circular` runs as a `pretest` gate | `madge-cycles` | `verify` | self-authored | **report** | judgment `madge-cycles` |
+| The hand-off names the result of simplify, noslop and Codex | `finishing-passes` | `verify` | all | **block** | judgment `finishing-passes` |
 | Disable the Impeccable design hook — it is irrelevant to Raycast extensions | `impeccable-off` | `both` | Impeccable plugin installed | **report** | judgment `impeccable-off` |
 | An elapsed-time check uses `performance.now()`, never `Date.now()` | `monotonic-elapsed` | `both` | all | **block** | judgment `monotonic-elapsed` |
 | A readiness gate tracks *did prep finish* and *which items succeeded* separately | `readiness-gate` | `both` | background prep drives `isLoading` | **block** | judgment `readiness-gate` |
@@ -1708,10 +1770,11 @@ rule reports a regression on code that just adopted a helper encoding it — see
 | `environment.supportPath` is for INTERNAL state only — user files go to a preference dir | `supportpath-internal` | `both` | writes files | **block** | judgment `supportpath-internal` |
 | Read the active selection via the platform API, never a shell-out | `selection-api` | `verify` | reads the selection | **block** | judgment `selection-api` |
 | `launchCommand` is awaited inside a try/catch with a failure toast | `launch-command-caught` | `both` | all | **block** | judgment `launch-command-caught` |
-| Every failure toast carries a "Copy Error" action | `copy-error` | `both` | all | **block** | eslint `copy-error-pairing` (partial); judgment `copy-error` (partial) |
+| Every failure toast carries a "Copy Error" action | `copy-error` | `both` | all | **block** | rx `copy-error-pairing` (partial); judgment `copy-error` (partial) |
 | In a `no-view` command, never `showHUD` before a toast that carries actions | `no-hud-before-actions` | `both` | a `no-view` command | **block** | judgment `no-hud-before-actions` |
 | `Toast.Style.Animated` is a promise that work is in flight — never spin for a synchronous write | `animated-means-work` | `both` | all | **block** | judgment `animated-means-work` |
-| A toast handle is not an id — `hide()`, and on older Raycast builds mutation, act on whatever is on screen NOW | `toast-no-id` | `both` | all | **block** | eslint `no-toast-hide-in-cleanup` (partial); judgment `toast-no-id` (partial) |
+| A toast handle is not an id — `hide()`, and on older Raycast builds mutation, act on whatever is on screen NOW | `toast-no-id` | `both` | all | **block** | rx `no-toast-hide-in-cleanup` (partial); judgment `toast-no-id` (partial) |
+| A toast title or HUD is a few words about what happened | `toast-copy` | `both` | all | **report** | rx `toast-copy-length` (partial); judgment `toast-copy` (partial) |
 | Toast copy never says "this window" — a toast is not tied to the window | `toast-window-copy` | `both` | all | **block** | judgment `toast-window-copy` |
 | Structured logging via `@chrismessina/raycast-logger` | `logger` | `both` | self-authored, makes web requests | **block** | rx `logger` |
 | The copy is fixed too — type this block verbatim | `logger-verbose-copy` | `both` | declares `verboseLogging` | **block** | rx `logger-verbose-copy` |
@@ -1723,14 +1786,17 @@ rule reports a regression on code that just adopted a helper encoding it — see
 | A completed file export offers Show in Finder AND Copy Path, both with shortcuts | `export-actions` | `both` | writes a file for the user | **block** | judgment `export-actions` |
 | A CSV export neutralizes spreadsheet formulas, not just quotes | `csv-formula-guard` | `both` | exports CSV | **block** | judgment `csv-formula-guard` |
 | Audit the FIRST action of every ActionPanel state, not just the primary one | `first-action` | `both` | all | **block** | judgment `first-action` |
-| Keyboard shortcuts follow `keyboard-conventions.md` | `keyboard` | `both` | all | **block** | eslint `no-ambiguous-shortcut` (partial); rx `shortcut-ambiguous` (partial); rx `shortcut-reserved` (partial) |
-| Every `isShowingDetail` list carries a "Show Sidebar" / "Hide Sidebar" action | `toggle-sidebar` | `both` | a list uses `isShowingDetail` | **block** | judgment `toggle-sidebar` |
+| Keyboard shortcuts follow `keyboard-conventions.md` | `keyboard` | `both` | all | **block** | rx `no-ambiguous-shortcut` (partial); rx `shortcut-ambiguous` (partial); rx `shortcut-reserved` (partial) |
+| Every `isShowingDetail` list carries a "Show Sidebar" / "Hide Sidebar" action | `toggle-sidebar` | `both` | a list uses `isShowingDetail` | **block** | rx `no-accessories-beside-detail` (partial); judgment `toggle-sidebar` |
+| A dropdown filter remembers its choice across launches | `dropdown-persists` | `both` | a `List` or `Grid` has a search-bar dropdown | **report** | rx `dropdown-remembers-choice` (partial); judgment `dropdown-persists` (partial) |
+| View defaults: newest first, choices persist, a handed-over search shows its result | `view-defaults` | `both` | a list, grid or search view | **report** | judgment `view-defaults` |
 | A fenced code block in `Detail` markdown carries a language tag | `detail-code-lang` | `both` | renders code in `Detail` | **block** | judgment `detail-code-lang` |
 | Empty-state assets are themed or vector | `empty-state-assets` | `both` | bundles empty-state art | **block** | judgment `empty-state-assets` |
 | A monochrome bundled icon needs a theme-aware treatment — a bare filename is invisible in one theme | `monochrome-icon` | `both` | bundles a monochrome icon | **block** | judgment `monochrome-icon` |
 | No agent-tool tags in shipped comments | `no-tool-tags` | `both` | all | **report** | judgment `no-tool-tags` |
 | US English everywhere — UI copy, comments, docs, identifiers | `us-english` | `both` | all | **block** | judgment `us-english` |
-| Empty/error state copy: short title, one-line description, steps in the actions | `empty-state-copy` | `both` | all | **block** | eslint `no-multiline-emptyview-description` (partial); judgment `empty-state-copy` (partial) |
+| Empty/error state copy: short title, one-line description, steps in the actions | `empty-state-copy` | `both` | all | **block** | rx `no-multiline-emptyview-description` (partial); rx `list-needs-empty-view` (partial); judgment `empty-state-copy` (partial) |
+| One verb per action | `verb-consistency` | `both` | all | **report** | judgment `verb-consistency` |
 | Count-bearing copy uses correct singular/plural agreement — never `item(s)` | `plural-copy` | `both` | all | **block** | judgment `plural-copy` |
 | Original extensions ship the social-badge preamble and `FUNDING.yml` | `readme-preamble` | `verify` | self-authored | **report** | judgment `readme-preamble` |
 | Never hand-invent a merge date — keep the `{PR_MERGE_DATE}` placeholder | `merge-date-placeholder` | `both` | all | **block** | rx `changelog-placeholder`; rx `changelog-order` (partial) |

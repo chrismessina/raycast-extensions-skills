@@ -1,7 +1,7 @@
 ---
 title: "Rendered-output defects are invisible to code review in principle, not by carelessness"
 date: 2026-07-30
-applies_to: ["develop"]
+applies_to: ["develop", "pre-handoff"]
 trigger: "when you are about to fix something whose correctness is on screen: a toast, an icon, a color"
 problem_type: developer_experience
 category: developer-experience

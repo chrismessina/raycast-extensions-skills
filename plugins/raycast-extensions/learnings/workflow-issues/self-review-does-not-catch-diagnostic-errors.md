@@ -1,7 +1,7 @@
 ---
 module: development-workflow
 date: 2026-07-30
-applies_to: ["develop", "review-pr"]
+applies_to: ["develop", "review-pr", "pre-handoff"]
 trigger: "when you are about to change a numeric constant on a directional argument, choose between two explanations, or ask which evidence a green check is missing"
 problem_type: workflow_issue
 component: development_workflow

@@ -123,9 +123,11 @@ If the ask genuinely needs shaping before code, that's `superpowers:brainstormin
 
 ## Real examples Chris gives you stay out of the code (all three intents)
 
-*(Stated by Chris, 2026-10-27.)* A URL, username, handle, email, post or video ID, or named path he hands you to reproduce a bug is often personal. Use it to reproduce, then **write fakes from the start** everywhere that ships — test fixtures, comments, CHANGELOG examples, commit messages — including derived values (a post's shortcode, the IDs an API returned for it, filenames built from it). Use an obviously fake value shaped like the real one (`AbCdEfGhIjK`, `example_user`). If a real value is genuinely needed, ask him first. `ship`'s `rx scan` is the backstop; writing fakes here means it finds nothing. *(instagram-media-downloader #32858, 2026-10-27: a reproduction post's shortcode and four media IDs went into tests and the CHANGELOG, then shipped.)*
+*(Stated by Chris, 2026-10-27.)* A URL, username, handle, email, post or video ID, or named path he hands you to reproduce a bug is often personal. Use it to reproduce, then **write fakes from the start** everywhere that ships — test fixtures, comments, CHANGELOG examples, commit messages, PR bodies, issues, review replies — including derived values (a post's shortcode, the IDs an API returned for it, filenames built from it). Use an obviously fake value shaped like the real one (`AbCdEfGhIjK`, `example_user`). If a real value is genuinely needed, ask him first. `ship`'s `rx scan` is the backstop; writing fakes here means it finds nothing. *(instagram-media-downloader #32858, 2026-10-27: a reproduction post's shortcode and four media IDs went into tests and the CHANGELOG, then shipped.)*
 
 ## Intent 1 — Feature / refactor
+
+**Before writing a helper, hook or view pattern, check [`../../reference/fleet-patterns.md`](../../reference/fleet-patterns.md)**: most of them already exist in the fleet, the kit or `@raycast/utils`.
 
 Ordinary code work. The one non-default obligation: **write to House Style as you go.** In a self-authored extension (`author: chrismessina`), **every failure toast you write or touch is `showError` / `failToast` / `onErrorToast` from `@chrismessina/raycast-kit`**. This is `kit`'s build obligation in `house-style.md`. Existing toasts you are not touching need not be converted, and the obligation never applies on a fork you don't own. Add the dependency the first time you need one rather than hand-rolling `Toast.Style.Failure` or reaching for `showFailureToast`. Give a `useCachedPromise` / `usePromise` `onError: onErrorToast({ title })`, because its `failureToastOptions` cannot see the error. The `kit` rule is not only a `ship` audit finding: it applies the moment you write the toast. *(cosign, 2026-11-04: the kit was adopted only after Chris asked "should we use my raycast-kit?"; the agent had hand-rolled seven failure toasts plus a Copy Error helper the kit already provides.)* Elsewhere: no failure toast without a Copy Error action; no `Action` with an ad-hoc shortcut where a `Keyboard.Shortcut.Common` fits. Applying it inline is cheaper than letting `ship`'s audit bounce it back.
 
@@ -165,12 +167,14 @@ Take an extension that works (a fork you contribute to, or your own legacy one) 
 
 ## Before reporting — audit the copy you wrote
 
-No gate reads words. Review every string and comment you added (untracked files included) against these five `house-style.md` rules, each with its own scope from the preset:
+No gate reads words. Review every string and comment you added (untracked files included) against these seven `house-style.md` rules, each with its own scope from the preset:
 
 | Rule | Applies | How it is checked |
 |---|---|---|
 | `us-english` | all | judgment; run the rule's regex over tracked files |
 | `empty-state-copy` | all | judgment: every `List.EmptyView` description you wrote is one sentence, steps in the actions |
+| `toast-copy` | all (report) | `rx lint` → `toast-copy-length`; judgment: a title or HUD says what happened, not why |
+| `verb-consistency` | all (report) | judgment: one verb across the action title, confirmation and toast |
 | `pref-description-length` | all (report) | `rx preflight` → `pref-description-length`, `pref-label-length` |
 | `logger-verbose-copy` | the extension declares `verboseLogging` (block) | `rx preflight` → `logger-verbose-copy`: the whole block, verbatim |
 | `logger-strict-redaction` | self-authored **and** installed logger ≥ 1.5.0 (report) | `rx preflight` → `logger-strict-redaction` |
@@ -202,12 +206,15 @@ Every code change here conforms to House Style. The canonical, tagged checklist 
 
 ## Hands off
 
+→ [`pre-handoff`](../pre-handoff/SKILL.md) before telling Chris it is ready to try or done.
+
 → `ship` when the change is done, the three gates are green, **and it has been exercised in Raycast**. `ship` runs `rx gates`, the audit, weeding, compliance, PR and cleanup. If it bounces back with code-level feedback, you're up again.
 
 ← `review-pr` when a *contributor's* PR needs code changes, or when reviewing one surfaces a defect in your own extension. Reviewing someone else's submission is [`review-pr`](../review-pr/SKILL.md); changing code is here.
 
 ## Gotchas
 
+- **Read before you claim.** Before saying how a Raycast API or a tool behaves, read its current docs or source, and name what you read. Never answer from memory.
 - **Don't conflate hygiene with migration.** "Update my deps" is ambiguous — a non-breaking refresh is `ship`; a major migration is here. Ask before bumping.
 - **The fix for one review finding can create the next.** A gate, early return or guard added to satisfy a reviewer has its own failure and empty path; walk it before moving on (cursors #29493: a Quick Look race fix wedged the grid on WASM-load failure).
 - **A doubled effect in a dev log is usually the renderer replay**, not your dependency array: outside production Raycast replays effect setup on initial mount. Establish the expected replay first, then investigate what is left — repeats beyond it are real bugs, and a second setup that corrupts state is a cleanup bug dev mode found for you. **Development renderer replay** in `CONCEPTS.md`; detail in [`raycast-dev-loop-incidents`](../../learnings/workflow-issues/raycast-dev-loop-incidents.md) §7.

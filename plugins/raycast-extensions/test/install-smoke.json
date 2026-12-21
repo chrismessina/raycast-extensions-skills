@@ -138,6 +138,15 @@
       "exit": 0
     },
     {
+      "label": "lint --help",
+      "args": [
+        "lint",
+        "--help"
+      ],
+      "cwd": "sandbox",
+      "exit": 0
+    },
+    {
       "label": "png --help",
       "args": [
         "png",

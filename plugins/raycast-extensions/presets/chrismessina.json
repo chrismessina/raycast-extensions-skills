@@ -150,6 +150,21 @@
       "bindings": []
     },
     {
+      "id": "finishing-passes",
+      "title": "The hand-off names the result of simplify, noslop and Codex",
+      "anchor": "../reference/house-style.md#finishing-passes",
+      "tag": "verify",
+      "applies": true,
+      "severity": "block",
+      "bindings": [
+        {
+          "kind": "judgment",
+          "check": "finishing-passes",
+          "coverage": "full"
+        }
+      ]
+    },
+    {
       "id": "impeccable-off",
       "title": "Disable the Impeccable design hook — it is irrelevant to Raycast extensions",
       "anchor": "../reference/house-style.md#impeccable-off",
@@ -327,7 +342,7 @@
       "severity": "block",
       "bindings": [
         {
-          "kind": "eslint",
+          "kind": "rx",
           "check": "copy-error-pairing",
           "coverage": "partial"
         },
@@ -379,13 +394,33 @@
       "severity": "block",
       "bindings": [
         {
-          "kind": "eslint",
+          "kind": "rx",
           "check": "no-toast-hide-in-cleanup",
           "coverage": "partial"
         },
         {
           "kind": "judgment",
           "check": "toast-no-id",
+          "coverage": "partial"
+        }
+      ]
+    },
+    {
+      "id": "toast-copy",
+      "title": "A toast title or HUD is a few words about what happened",
+      "anchor": "../reference/house-style.md#toast-copy",
+      "tag": "both",
+      "applies": true,
+      "severity": "report",
+      "bindings": [
+        {
+          "kind": "rx",
+          "check": "toast-copy-length",
+          "coverage": "partial"
+        },
+        {
+          "kind": "judgment",
+          "check": "toast-copy",
           "coverage": "partial"
         }
       ]
@@ -685,7 +720,7 @@
       "severity": "block",
       "bindings": [
         {
-          "kind": "eslint",
+          "kind": "rx",
           "check": "no-ambiguous-shortcut",
           "coverage": "partial"
         },
@@ -712,8 +747,52 @@
       "severity": "block",
       "bindings": [
         {
+          "kind": "rx",
+          "check": "no-accessories-beside-detail",
+          "coverage": "partial"
+        },
+        {
           "kind": "judgment",
           "check": "toggle-sidebar",
+          "coverage": "full"
+        }
+      ]
+    },
+    {
+      "id": "dropdown-persists",
+      "title": "A dropdown filter remembers its choice across launches",
+      "anchor": "../reference/house-style.md#dropdown-persists",
+      "tag": "both",
+      "applies": {
+        "manual": "a `List` or `Grid` has a search-bar dropdown"
+      },
+      "severity": "report",
+      "bindings": [
+        {
+          "kind": "rx",
+          "check": "dropdown-remembers-choice",
+          "coverage": "partial"
+        },
+        {
+          "kind": "judgment",
+          "check": "dropdown-persists",
+          "coverage": "partial"
+        }
+      ]
+    },
+    {
+      "id": "view-defaults",
+      "title": "View defaults: newest first, choices persist, a handed-over search shows its result",
+      "anchor": "../reference/house-style.md#view-defaults",
+      "tag": "both",
+      "applies": {
+        "manual": "a list, grid or search view"
+      },
+      "severity": "report",
+      "bindings": [
+        {
+          "kind": "judgment",
+          "check": "view-defaults",
           "coverage": "full"
         }
       ]
@@ -828,8 +907,13 @@
       "severity": "block",
       "bindings": [
         {
-          "kind": "eslint",
+          "kind": "rx",
           "check": "no-multiline-emptyview-description",
+          "coverage": "partial"
+        },
+        {
+          "kind": "rx",
+          "check": "list-needs-empty-view",
           "coverage": "partial"
         },
         {
@@ -847,6 +931,21 @@
       "applies": true,
       "severity": "report",
       "bindings": []
+    },
+    {
+      "id": "verb-consistency",
+      "title": "One verb per action",
+      "anchor": "../reference/house-style.md#verb-consistency",
+      "tag": "both",
+      "applies": true,
+      "severity": "report",
+      "bindings": [
+        {
+          "kind": "judgment",
+          "check": "verb-consistency",
+          "coverage": "full"
+        }
+      ]
     },
     {
       "id": "plural-copy",
@@ -1162,6 +1261,26 @@
     {
       "id": "agents-md-claims",
       "question": "Does the extension satisfy `agents-md-claims` (AGENTS.md / CONCEPTS.md claims hold: named paths exist, npm scripts exist, no home-directory path, named symbols exist in src/)?"
+    },
+    {
+      "id": "finishing-passes",
+      "question": "Does the extension satisfy `finishing-passes` (The hand-off names the result of simplify, noslop and Codex)?"
+    },
+    {
+      "id": "toast-copy",
+      "question": "Does the extension satisfy `toast-copy` (A toast title or HUD is a few words about what happened)?"
+    },
+    {
+      "id": "dropdown-persists",
+      "question": "Does the extension satisfy `dropdown-persists` (A dropdown filter remembers its choice across launches)?"
+    },
+    {
+      "id": "view-defaults",
+      "question": "Does the extension satisfy `view-defaults` (View defaults: newest first, choices persist, a handed-over search shows its result)?"
+    },
+    {
+      "id": "verb-consistency",
+      "question": "Does the extension satisfy `verb-consistency` (One verb per action)?"
     }
   ],
   "dependencies": {

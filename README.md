@@ -31,6 +31,7 @@ Skills are keyed to lifecycle **stages** (verbs), not roles, so their triggers d
 | **`api-changelog`** | "what's new in `@raycast/api` X", "is it safe to upgrade" | Deriving the release notes Raycast doesn't publish: diff the npm tarballs and the installed Raycast.app bundles, place each change in the version that introduced it, and write a verified entry in [`docs/reference/raycast-api-changelog.md`](docs/reference/raycast-api-changelog.md). |
 | **`scaffold`** | "create / start a **new** extension" | Ideate and scaffold a net-new extension with House Style applied from the first file. |
 | **`develop`** | "change code", "migrate to ESLint 10 / new Node", "bring this up to house style" | Features and refactors, gated major dependency migrations, and the house-style audit fix. |
+| **`pre-handoff`** | "is it ready to try?", before any "done" | Runs what Chris would otherwise ask for one at a time (a real run, simplify, noslop, `rx lint`, Codex), then writes the hands-on steps with a place, a real input and a pass line. |
 | **`ship`** | "submit / publish to the Store", "address review feedback" | Pre-flight (dependency hygiene, house-style audit, metadata weeding), Store-compliance gate, `ray publish`, PR prep, the review-feedback cycle, and post-merge cleanup. |
 | **`raycast-pr-loop`** | "address the greptile feedback", "loop until 5/5" | Driving an already-submitted Store PR's automated reviewers (Greptile, plus any bot that joins it) until every one is clear: triage every finding (fix the valid, answer the invalid with receipts), re-publish, wait for the next round. Never marks the PR ready — that's your click. |
 | **`review-pr`** | "review this PR", a pasted `raycast/extensions/pull/<N>` URL | Reviewing **someone else's** submission: resolve their fork and branch, sparse-fetch only the touched extension, run it locally, report findings. |
@@ -41,7 +42,7 @@ The `develop` ↔ `ship` handoff is two-way: when `ship`'s read-only audit or St
 
 Shared references live in [`plugins/raycast-extensions/reference/`](plugins/raycast-extensions/reference/): `house-style.md` (the tagged convention checklist both the build and the audit read), `keyboard-conventions.md` (including where the linter, the runtime, and the docs disagree), `dep-gates.md`, `store-guidelines.md`, `readme-template.md`, `sparse-checkout-discipline.md`, `pr-and-cleanup.md`, and an `eslint-rules/` directory.
 
-> **Status:** v0.12.0 — all eight skills are authored and in use.
+> **Status:** v0.12.0 — all nine skills are authored and in use.
 
 ## Also in this repo
 
