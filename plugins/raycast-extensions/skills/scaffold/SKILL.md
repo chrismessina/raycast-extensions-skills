@@ -53,10 +53,10 @@ Mechanical checks run through the plugin's `rx` runner (`<plugin>` = two levels 
 
 1. **Fetch the Store rules** — `reference/store-guidelines.md`, steps 1 and 2b. Run 2b's conditional router against the *intended* shape: planning a menu-bar command means fetching the menu-bar page **now**, not after it's written.
 2. **Decide and write down**, before any file exists:
-   - command mode(s) — `view` / `no-view` / `menu-bar` / AI `tools`
-   - `platforms` — claim **only** what you'll actually support (an `osascript` call is macOS-only; don't list `Windows`)
+   - command mode(s) (`view` / `no-view` / `menu-bar` / AI `tools`) and `platforms` — claim **only** what you'll actually support (an `osascript` call is macOS-only; don't list `Windows`)
    - `categories` — from the Store's fixed list
    - every piece of user config → a `preferences` entry. **Never a setup command.**
+   - the states of each view, wireframed and shown to Chris ([`../../reference/review-batch.md`](../../reference/review-batch.md))
 
 ## House Style from the first file
 
