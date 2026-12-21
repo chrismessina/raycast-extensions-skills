@@ -31,9 +31,15 @@ every route: a merge git committed by itself is reopened first.
    node "<plugin>/scripts/rx.mjs" contributions --published "$PUB_DIR"
    ```
    It also checks every merged result: files git merged **without** a conflict, and conflicts you
-   already resolved and staged (`contribution-result`, below). One result per still-conflicted path: `OURS-SAFE` (incoming == published, or every incoming CHANGELOG
-   entry is already in ours byte for byte; containment decides `CHANGELOG.md` only) → take ours for
-   **that file**; `REAL-CONTRIBUTION` (incoming != published) → a contributor's change: code is read
+   already resolved and staged (`contribution-result`, below). One result per still-conflicted path: `OURS-SAFE` (incoming == published and that exact version is in
+   your branch's history at that path, or every incoming CHANGELOG entry is already in ours byte for
+   byte; containment decides `CHANGELOG.md` only) → take ours for **that file**; `PUBLISHED-UNSEEN`
+   (incoming == published, but your history never held it: a later release, a contributor's merged
+   PR, or a raycastbot rewrite such as a recompressed PNG not yet adopted) → compare both copies
+   before choosing. When ours is only the previous release, take incoming; when ours holds
+   unpublished work, reconcile by hand *(rex-mission-control #35606, 2026-12-21: a contributor's
+   release merged after ours; rx 0.8.2 called all four conflicts `OURS-SAFE`, and taking ours would
+   have reverted it)*; `REAL-CONTRIBUTION` (incoming != published) → a contributor's change: code is read
    and reconciled by hand (which side wins is judgment, recorded in the audit; a fix with no
    CHANGELOG entry is still a contribution); for `metadata/*.png` the `rx png` outcome decides
    (theirs on `SAME-PIXELS`, ours on a dispositioned `OLDER-SHOT`, ask otherwise). *(video-downloader
@@ -63,7 +69,8 @@ every route: a merge git committed by itself is reopened first.
 4. **CHANGELOG: never `git checkout --ours` and never hand-edit the markers.** Ours holds
    `{PR_MERGE_DATE}` on the new entry; theirs holds the real dates. `rx changelog` with `--merge`
    rebuilds `CHANGELOG.md` from HEAD and MERGE_HEAD by heading structure (a stamped heading and its
-   placeholder form are the same entry); an ambiguous boundary is `ERROR changelog-merge` with both
+   placeholder form are the same entry), or takes MERGE_HEAD's file when HEAD's is exactly its older
+   tail (same entries, order, dates and text); any other ambiguous boundary is `ERROR changelog-merge` with both
    headings and nothing written: resolve that by hand. Run it on every route, even when
    `CHANGELOG.md` did not conflict:
    ```bash
