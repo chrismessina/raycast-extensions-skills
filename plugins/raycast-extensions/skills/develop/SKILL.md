@@ -167,7 +167,7 @@ Take an extension that works (a fork you contribute to, or your own legacy one) 
 
 ## Before reporting — audit the copy you wrote
 
-No gate reads words. Review every string and comment you added (untracked files included) against these seven `house-style.md` rules, each with its own scope from the preset:
+No gate reads words. Review every string and comment you added (untracked files included) against these eight `house-style.md` rules, each with its own scope from the preset:
 
 | Rule | Applies | How it is checked |
 |---|---|---|
@@ -175,6 +175,7 @@ No gate reads words. Review every string and comment you added (untracked files 
 | `empty-state-copy` | all | judgment: every `List.EmptyView` description you wrote is one sentence, steps in the actions |
 | `toast-copy` | all (report) | `rx lint` → `toast-copy-length`; judgment: a title or HUD says what happened, not why |
 | `verb-consistency` | all (report) | judgment: one verb across the action title, confirmation and toast |
+| `widget-copy` | the extension declares `widgets` | judgment: no "Press Return"; a hint names the card's first action; a row shows its title and one short fact |
 | `pref-description-length` | all (report) | `rx preflight` → `pref-description-length`, `pref-label-length` |
 | `logger-verbose-copy` | the extension declares `verboseLogging` (block) | `rx preflight` → `logger-verbose-copy`: the whole block, verbatim |
 | `logger-strict-redaction` | self-authored **and** installed logger ≥ 1.5.0 (report) | `rx preflight` → `logger-strict-redaction` |

@@ -926,6 +926,23 @@
       ]
     },
     {
+      "id": "widget-copy",
+      "title": "Widget copy: hints name the action, rows show one short fact",
+      "anchor": "../reference/house-style.md#widget-copy",
+      "tag": "both",
+      "applies": {
+        "manual": "declares `widgets` in `package.json`"
+      },
+      "severity": "block",
+      "bindings": [
+        {
+          "kind": "judgment",
+          "check": "widget-copy",
+          "coverage": "full"
+        }
+      ]
+    },
+    {
       "id": "toggle-copy",
       "title": "Toggle copy states the resulting direction (on/off), never a bare \"Toggled\"",
       "anchor": "../reference/house-style.md#toggle-copy",
@@ -1251,6 +1268,10 @@
     {
       "id": "empty-state-copy",
       "question": "Does the extension satisfy `empty-state-copy` (Empty/error state copy: short title, one-line description, steps in the actions)?"
+    },
+    {
+      "id": "widget-copy",
+      "question": "Does the extension satisfy `widget-copy` (Widget copy: hints name the action, rows show one short fact)?"
     },
     {
       "id": "plural-copy",

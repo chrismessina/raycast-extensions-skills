@@ -1521,10 +1521,7 @@ say only `description: string`); the evidence is Chris's own note at
 `https://github.com/chrismessina/raycast-airbuddy/blob/main/src/components/error-views.tsx#L43`.
 Repro: render a `List.EmptyView` with `description={"line one\nline two"}`.
 
-- **A widget's empty-state hint names the action, never "Press Return".** People don't know a
-  widget card can be selected, so "Press Return to…" tells them nothing. Name the action from the
-  card's own menu instead: `Manage Accounts to change`, `Refresh to try again`, `Choose Account to
-  change`. *(Chris, 2026-12-20, mercury #35579.)*
+- **A `Widget.EmptyState`** has its own rule: [`widget-copy`](#widget-copy).
 - **A thrown error's message IS toast copy.** Without a message override or a custom error
   handler, `useCachedPromise` / `usePromise` failure toasts and `showFailureToast(error)` display
   `Error.message`, and `toast.message = error.message` displays it directly, so an `Error` thrown in
@@ -1558,6 +1555,25 @@ Repro: render a `List.EmptyView` with `description={"line one\nline two"}`.
   newline" in TypeScript, and normalizing at runtime would *hide* the defect rather than prevent
   it. A component layer would also drag React and JSX build surface into every consumer for 55
   call sites that are mostly domain-specific.
+
+### `[both]` Widget copy: hints name the action, rows show one short fact
+
+**ID:** `widget-copy` · **Applies:** the extension declares `widgets` in `package.json`
+
+- **An empty-state hint names the action, never "Press Return".** People don't know a widget card
+  can be selected, so "Press Return to…" (or "Press Enter", "Hit ↵") tells them nothing. Name the
+  action from the card's own menu, and make it the first one: `Manage Accounts to change`, `Refresh
+  to try again`, `Download Video to start one`. *(Chris, 2026-12-20, mercury #35579. Broken the same
+  day in video-downloader, while the rule was only a bullet under `empty-state-copy`: "banish the
+  'Press Return' text — we already went over that.")*
+- **A row shows its title and one short fact**, the one people look at the card for: an age, a
+  percent, a balance, a state such as `Failed`. Cards are narrow, so every extra word at the end
+  cuts the title short. Leave out details such as a file's type: `7h`, not `M4A · 7h`. They belong
+  in the command the widget opens. *(Chris, 2026-12-20, video-downloader: "Don't show the file type.")*
+- **Audit:** `rg -in "press (return|enter)|hit (return|enter|↵)" src/widgets src/*widget*` finds
+  nothing, and neither does the same search of any mockup. Then read every `Widget.EmptyState`
+  subtitle against the card's first action, and every item's `accessories` and `subtitle` for a
+  second fact.
 
 ### `[build]` Toggle copy states the resulting direction (on/off), never a bare "Toggled"
 
@@ -1796,6 +1812,7 @@ rule reports a regression on code that just adopted a helper encoding it — see
 | No agent-tool tags in shipped comments | `no-tool-tags` | `both` | all | **report** | judgment `no-tool-tags` |
 | US English everywhere — UI copy, comments, docs, identifiers | `us-english` | `both` | all | **block** | judgment `us-english` |
 | Empty/error state copy: short title, one-line description, steps in the actions | `empty-state-copy` | `both` | all | **block** | rx `no-multiline-emptyview-description` (partial); rx `list-needs-empty-view` (partial); judgment `empty-state-copy` (partial) |
+| Widget copy: hints name the action, rows show one short fact | `widget-copy` | `both` | declares `widgets` in `package.json` | **block** | judgment `widget-copy` |
 | One verb per action | `verb-consistency` | `both` | all | **report** | judgment `verb-consistency` |
 | Count-bearing copy uses correct singular/plural agreement — never `item(s)` | `plural-copy` | `both` | all | **block** | judgment `plural-copy` |
 | Original extensions ship the social-badge preamble and `FUNDING.yml` | `readme-preamble` | `verify` | self-authored | **report** | judgment `readme-preamble` |

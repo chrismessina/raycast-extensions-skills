@@ -89,7 +89,7 @@ The empty-state copy came from Chris (2026-12-20):
   "Choose Account to change" and Show Total Balance as the first action.
 
 Widget hints name an action from the card's own menu, never "Press Return". That rule is in
-`empty-state-copy` in [`house-style.md`](../../reference/house-style.md).
+`widget-copy` in [`house-style.md`](../../reference/house-style.md#widget-copy).
 
 ## Why This Matters
 
