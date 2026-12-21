@@ -11,7 +11,7 @@ agree. How the policy got here is evidence, not instruction:
 ## Current `@raycast/api` policy
 
 **Existing extensions stay on the major they are on unless a migration is explicitly chosen;
-the 1.x floor is `1.104.25`. New extensions start on 2.x (floor `2.1.0`) and are never rolled
+the 1.x floor is `1.104.25`. New extensions start on 2.x (floor `2.16.2`) and are never rolled
 back to 1.x. Submit the version the extension was last exercised in Raycast; npm's newest
 release is advisory, never a target, because npm publishes `@raycast/api` ahead of the Raycast
 app that can run it and the Store refuses an extension whose declared API is newer than the
@@ -27,6 +27,20 @@ bound is below it; `api-floor-new` FAIL for a new extension on 1.x; `api-currenc
 behind npm, `N/A` when npm is unreachable. The lockfile is what ships; a manifest range that
 merely permits a version proves nothing.
 
+### Crossing the `2.1` → `2.16` range
+
+Of the 41 fleet extensions on 2.x at the time of the move, 11 were at or above `2.16`; the
+other 30 became genuine migration candidates. The one real migration step in the range is
+**`2.10.0`, which moved its peer pins — bump `@types/react` with it, or a stale copy splits the
+types.** Everything else between `2.1` and `2.16` is additive (`AI.Model` churn, 85 new `Icon`
+members in 2.17.0, build-time shared-dependency fixes).
+
+**`2.18.1` is NOT named on the leading edge, deliberately.** It held npm `latest` on 2026-12-20
+with two fleet adopters (`mercury`, `osaurus`), but the policy above is explicit that npm
+currency is advisory and never a target: npm publishes ahead of the Raycast app, and the Store
+refuses an extension whose declared API is newer than the user's app. Name a version here only
+once an extension has been re-run in Raycast at it.
+
 ## The two-tier model
 
 Each dependency carries two gates. **FLOOR** is the version proven safe everywhere: an extension
@@ -35,7 +49,7 @@ candidate. **LEADING EDGE** is a newer major that is proven but not yet the defa
 the extensions that prove it. Non-breaking bumps within a tier are `ship`'s dep hygiene;
 crossing a major is `develop`'s modernization intent, gated on this file. Gates never move
 silently: when a newer version is the real known-good target, `develop` proposes the change and
-asks before editing this file. Last verified 2026-10-20 for `@raycast/api`; dates for the other
+asks before editing this file. Last verified 2026-12-20 for `@raycast/api`; dates for the other
 rows are in the table.
 
 ## Gates
@@ -43,7 +57,7 @@ rows are in the table.
 | Dependency | FLOOR (safe everywhere) | LEADING EDGE (proven, opt-in) | Proven on / notes |
 |---|---|---|---|
 | `node` | 22 | — | local toolchain v22.22.3 |
-| `@raycast/api` | existing extensions: `1.104.25` on the 1.x line; 2.x extensions: `2.1.0` | **2.x is the default for every NEW extension** | 2.x adopters: `dev-null`, `store-updates`, `karakeep`, `context7`. 1.x → 2.x is a soft major (details in the history learning). `2.0.3`/`2.0.4` lack `Icon.Quicklink`: never pin them |
+| `@raycast/api` | existing extensions: `1.104.25` on the 1.x line; 2.x extensions: **`2.16.2`** | **2.x is the default for every NEW extension** | 2.x floor moved `2.1.0` → `2.16.2` on 2026-12-20, Chris confirmed — `Widget` lands in 2.16.0 and widgets are planned incrementally, so the floor sits on that capability line. `2.16.0`/`2.16.1` are pure version bumps, so pin `.2`. 1.x → 2.x is a soft major (details in the history learning). `2.0.3`/`2.0.4` lack `Icon.Quicklink`: never pin them |
 | `@raycast/utils` | `^2.2` | `^2.3` | `ios-apps`, `context7` (2.3.0). `^1.17` is still in use and not stranded: v2 changed hook signatures, so treat `^1.17` → `^2.2` as a migration, done when the extension is being worked on anyway |
 | `@chrismessina/raycast-logger` | **`^2.0`** (moved 2026-12-17) | — | **Required before `@raycast/api` 2.x**: through 1.3.0 the peer range was `^1.0.0`, a hard `ERESOLVE`; 1.4.0 widened it. 1.3.0 was a security release (a fail-open in `sanitizeArgs`); 1.5.0 adds opt-in strict redaction and exports `redactString(s, { level })`, the supported way to scrub a server-supplied string. **2.0.0 masks emails only under strict** and requires Node 22: an extension that relied on the default to hide emails sets `enableRedaction: "strict"` (declaring the `strictRedaction` preference is not enough: it defaults to `false` and only lets a user opt in; house-style `logger-strict-redaction`); otherwise `^1.5` → `^2.0` is lockfile-only |
 | `@chrismessina/raycast-kit` | **`^0.3.0`** (moved 2026-11-04) | — | `cosign` (first adopter of `onErrorToast` and the `cause` chain, which the failure-toast rules rely on; no breaking changes, so `^0.2.0` → `^0.3.0` is a version bump only); `threads` first adopted the `bytes` subpath (0.2.0). Also satisfies the 2.x peer prerequisite (≤ 0.1.3 declared `^1.0.0`; it fails *softly*, see below) |
