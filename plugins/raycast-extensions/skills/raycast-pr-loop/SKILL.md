@@ -121,7 +121,7 @@ show the chain, and let the user call it. A review engine always has one more fi
 
 1. **Code changes go through `develop`**, then commit; the message names the round (`Addresses
    Greptile review on #<N>`) and **never contains the word publish — nor does any Bash command other
-   than the publish itself**: the guard blocks every other command containing it.
+   than the publish itself**: the guard blocks every other command containing it. Write such text to a file with the Write tool (`git commit -F <file>`; `ship` § the evidence contract).
 2. **Re-publish through `ship`'s gates, in exactly this order, one Bash invocation per line** (the
    guard reads the whole tool command; a multi-line command is denied). The evidence contract — audit
    entries, the `pull-contributions` merge, the forbidden list `$FORBID` kept outside the root — is

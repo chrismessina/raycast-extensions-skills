@@ -115,7 +115,7 @@ after one `cd <absolute or ./… or ../… dir> &&`; plain output redirections a
 Bash command containing the whole word "publish" is blocked** (a commit message, an `echo`,
 `npm publish`, `rtk npm run publish`: if auto mode quotes that rewrite back, resend the bare one),
 as is marking a PR ready; **never write under `.git/rx/`** or hand-edit `receipt.json`,
-`audit.json`, `publication.json`; an entries file in the extension root (`.git/` too) would ship, so it is `ERROR input`.
+`audit.json`, `publication.json`; an entries file in the extension root (`.git/` too) would ship, so it is `ERROR input`. The guard reads a Bash command's whole text, so prose that names the publish command or the rx state folder (a memory note, a review prompt, a commit message) goes through the Write tool, which it checks only for rx state paths, and a commit takes it with `git commit -F <file>`; read rx state with the Read tool or `rx audit show` *(video-downloader, 2026-12-21: 17 blocks in one session, all notes, prompts and read-only greps)*.
 
 ## Pre-flight (the "cake") — each layer is gardening, not engineering
 
