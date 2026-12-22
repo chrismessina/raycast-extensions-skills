@@ -111,6 +111,7 @@ show the chain, and let the user call it. A review engine always has one more fi
 <!-- learnings:start -->
 | When you are about to… | Read |
 |---|---|
+| call `useLocalStorage`, derive UI state from its `value` or `isLoading`, or move a hand-rolled `LocalStorage` key onto it | [`use-local-storage-set-value-lags`](../../learnings/design-patterns/use-local-storage-set-value-lags.md) |
 | comply with a review finding, answer a rating that will not clear, or act on a collision or value you cannot reproduce | [`verify-the-remedy-not-just-the-finding`](../../learnings/workflow-issues/verify-the-remedy-not-just-the-finding.md) |
 | read or answer a greptile round on an open store pr | [`reading-a-greptile-round`](../../learnings/workflow-issues/reading-a-greptile-round.md) |
 | start a third review pass that is finding defects in the previous pass's fixes | [`count-the-review-layers-not-the-findings`](../../learnings/workflow-issues/count-the-review-layers-not-the-findings.md) |
