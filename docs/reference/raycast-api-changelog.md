@@ -21,6 +21,13 @@ node -e 'console.log(Object.keys(require("./v230/package/oclif.manifest.json").c
 
 ---
 
+## 2.18.1 — 2026-12-18 · **nothing new: a version bump over 2.18.0**
+
+Diffed against **2.18.0**; the pair is adjacent. `api-diff` reports `only version fields changed`:
+`package.json`, `oclif.manifest.json` and `dist/commands/version/index.js`. No functional change.
+
+---
+
 ## 2.18.0 — 2026-12-17 · **`showHUD` takes actions; two `AI.Model` deprecations, one rename**
 
 Diffed against **2.17.1** (2026-12-15); the pair is adjacent in publish order. Runtime claims were
