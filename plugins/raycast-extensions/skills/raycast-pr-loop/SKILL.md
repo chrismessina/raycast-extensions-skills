@@ -10,8 +10,7 @@ metadata:
 Greptile is the reviewer Raycast runs on Store PRs (Chris, 2026-10-28: Greptile alone again; the
 name stays generic because §1 still reads every bot). The loop: fetch the round from ALL bots → triage
 each finding → fix the valid, answer the invalid → gates → re-publish → reply in every finding's thread
-→ wait → repeat, until EVERY bot is clear for the CURRENT revision, the stopping rule fires, or the
-no-re-review bound is hit.
+→ wait → repeat, until EVERY bot is clear for the CURRENT revision, the stopping rule fires, or the no-re-review bound is hit.
 
 Every mechanical step runs through the plugin's `rx` runner: `node`, then `"<plugin>/scripts/rx.mjs"`,
 then a command, its subcommand and flags, where `<plugin>` is the `raycast-extensions` plugin directory, two
