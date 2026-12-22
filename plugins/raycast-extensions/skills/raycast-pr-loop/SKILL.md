@@ -125,13 +125,13 @@ show the chain, and let the user call it. A review engine always has one more fi
 2. **Re-publish through `ship`'s gates, in exactly this order, one Bash invocation per line** (the
    guard reads the whole tool command; a multi-line command is denied). The evidence contract — audit
    entries, the `pull-contributions` merge, the forbidden list `$FORBID` kept outside the root — is
-   [`ship`](../ship/SKILL.md)'s. The holdout comes **first**: held-out files are part of the payload
-   fingerprint, so moving them after `gates` would stale the receipt. `$ENTRIES` lives outside the root. `sync-fork.mjs` is `ship`'s step 5: run it only when `PUB_DIR` is not `null`, never for an unpublished extension.
+   [`ship`](../ship/SKILL.md)'s. The holdout comes **first**: held-out files are part of the payload fingerprint, so moving them after `gates` would stale the receipt. `$ENTRIES` is a new file outside the root each round; fill in its judgments between `template` and `record` (`ship`, step 4). Write literal values for the `$NAME`s: shell variables don't survive between calls. `sync-fork.mjs` is `ship`'s step 5: run it only when `PUB_DIR` is not `null`, never for an unpublished extension.
    ```bash
    node "<plugin>/scripts/rx.mjs" holdout out
    node "<plugin>/scripts/rx.mjs" gates --forbidden "$FORBID"
    node "<plugin>/scripts/rx.mjs" shortcuts runtime
-   node "<plugin>/scripts/rx.mjs" audit record --entries "$ENTRIES"
+   node "<plugin>/scripts/rx.mjs" audit template --out "$ENTRIES"
+   node "<plugin>/scripts/rx.mjs" audit record --entries "$ENTRIES" --extension-typescript
    node "<plugin>/scripts/sync-fork.mjs"
    ```
 

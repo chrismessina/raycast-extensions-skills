@@ -69,8 +69,8 @@ exact tree being published, and it checks them on every attempt:
      Severity comes from the preset: a `block` rule's `fail` blocks, a `report` rule's `fail` is
      recorded and does not, so the bar is zero *blocking* failures, not "zero violations";
    - one rule entry per **Greptile judgment rule**, id `greptile/<rule id>` (`changelog-entries`, `no-silent-failure`, …;
-     take the ids from the current list, `GREPTILE_JUDGMENT_RULES` in `$RX/src/audit/greptile.mjs`, never from a count;
-     `rx audit record` reports it in `data.applicable`, and `audit-coverage` FAILs naming each id missing), each read against
+     `rx audit template` writes the current ids, so never take them from memory or a count;
+     `audit-coverage` FAILs naming each id missing), each read against
      the **branch diff**; all blocking (except `changelog-hardcoded-date`, report-only), since a Greptile finding at any severity holds a Store PR
      *(brew #31820, 2026-10-01: a hardcoded `toLocaleString("en-US")` passed the green script and was
      caught only when Chris asked whether the Greptile rules had run)*;
@@ -98,13 +98,17 @@ exact tree being published, and it checks them on every attempt:
 
 **The publish sequence, in this order, from the extension root.** Each step is its **own Bash tool
 invocation**: the guard reads the whole tool command, so a multi-line or compound command is `unknown`
-and denied, and step 6 is the bare line `npm run publish`. (`rx holdout out` goes first: holding out changes the tree, which the receipt fingerprints.)
+and denied, and step 6 is the bare line `npm run publish`. Shell variables don't survive from one call to the next: where a step shows `$NAME`, write the literal value. (`rx holdout out` goes first: holding out changes the tree, which the receipt fingerprints.)
 
 1. `node "<plugin>/scripts/rx.mjs" holdout out` — untracked local-only files → `.git/rx/holdout/`, with an inventory.
 2. `node "<plugin>/scripts/rx.mjs" gates --forbidden "$SCRATCHPAD/forbidden.txt"`
 3. `node "<plugin>/scripts/rx.mjs" shortcuts runtime` — once per installed Raycast version.
-4. `WORK="$(mktemp -d "${TMPDIR:-/tmp}/rx-audit.XXXXXX")"`, write `$WORK/entries.json` (OUTSIDE the
-   extension root), then `node "<plugin>/scripts/rx.mjs" audit record --entries "$WORK/entries.json" --extension-typescript` (gates already ran the build; without it a text scan can block on a shortcut that isn't there).
+4. `node "<plugin>/scripts/rx.mjs" audit template --out "$SCRATCHPAD/entries.json"` — writes the entries file (OUTSIDE the extension
+   root) with every required id, key and effect. Fill in each empty judgment
+   from what you read, never `pass` in bulk; change no `template`, `id`, `path`, `localHash` or `baseline`. `record` refuses the file once
+   the tree or the rules changed and gates ran again: write a new one (a new name; it never overwrites) and carry over only the
+   judgments the change does not touch. Then, as its own call,
+   `node "<plugin>/scripts/rx.mjs" audit record --entries "$SCRATCHPAD/entries.json" --extension-typescript` (gates already ran the build; without it a text scan can block on a shortcut that isn't there).
 5. `node "<plugin>/scripts/sync-fork.mjs"` — **only when the extension is already published** (`PUB_DIR` is not `null`; skip it while an extension has never been published, including revisions during its first review). Asks GitHub how many upstream commits `chrismessina/extensions` lacks; if any, dispatches the fork's own `sync-fork.yml` and waits until it lacks none, so `ray`'s fork sync has nothing left to merge. Exit 0 → go on; exit 1 or 2 → read its log line before publishing (Chris, 2026-12-08: *"the ship sequence [should] trigger your fork-sync workflow right before every npm run publish"* on updates, not new extensions). It changes nothing in the extension, so the receipt stays valid.
 6. `npm run publish`
 7. `node "<plugin>/scripts/rx.mjs" publication record raycast/extensions "$PR" "$REMOTE_HEAD_SHA"`, with the PR number and the head SHA of the fork branch it was opened from
@@ -175,7 +179,7 @@ as is marking a PR ready; **never write under `.git/rx/`** or hand-edit `receipt
    | `OLDER-SHOT` WARN | the published image equals an older commit of yours (same pixels and metadata, or the same bytes, which also matches a 16-bit published copy); local is a different shot | **disposition required**: `keep-local` only if that commit is the shot you last submitted and local is your newer replacement, such as your 8-bit conversion of a 16-bit icon you committed. A contributor's shot pulled in by a sync, or an old shot restored upstream, lands here too → STOP *(raycast-bookface, 2026-12-13: a 16-bit published icon matched no commit, even its own bytes, so it could never pass; fixed in rx 0.7.2)* |
    | `NOT-YOURS` FAIL | in none of your commits: a contributor's shot or one you never committed | **STOP**: look at both and ask Chris; keeping local reverts a contributor's shot |
    | `16-BIT` FAIL | the local file is 16-bit, with or without a published copy (decoding to 8 bits merges distinct values) | convert it with the `magick … -depth 8` command the message prints (`sips` keeps 16 bits), then re-run gates |
-   | `UNDECIDED` WARN | the same 8-bit pixels with differing `gAMA`/`iCCP`/`sRGB`/`cHRM` (a recapture or re-export changed the color profile) | **disposition required**: compare both by eye; `keep-local` (or `adopt-published`) keyed on `{ path, localHash, baseline }`, the baseline being the published bytes' sha256 that `rx png` prints. Changed pixels or a 16-bit published copy never land here: they run provenance (`OLDER-SHOT` / `NOT-YOURS`) *(capture-raycast-metadata #33805, 2026-11-20: a profile-changed recapture was an unrecordable FAIL; fixed in rx 0.3.0)* |
+   | `UNDECIDED` WARN | the same 8-bit pixels with differing `gAMA`/`iCCP`/`sRGB`/`cHRM` (a recapture or re-export changed the color profile) | **disposition required**: compare both by eye; to ship the published one, `cp` it over yours and re-run gates (`adopt-published` copies nothing and is refused); to ship yours, `keep-local` keyed on `{ path, localHash, baseline }`, the baseline being the published bytes' sha256 that `rx png` prints. Changed pixels or a 16-bit published copy never land here: they run provenance (`OLDER-SHOT` / `NOT-YOURS`) *(capture-raycast-metadata #33805, 2026-11-20: a profile-changed recapture was an unrecordable FAIL; fixed in rx 0.3.0)* |
    | `LOCAL-ONLY` N/A | no published copy | keep local |
 
    Never blanket-adopt and never blanket-keep; `HEAD` is not a safe baseline, because committed
