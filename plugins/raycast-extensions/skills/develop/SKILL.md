@@ -217,6 +217,7 @@ Every code change here conforms to House Style. The canonical, tagged checklist 
 
 ## Gotchas
 
+- **A required preference is only asked for when a command starts.** A key emptied while a command is open reaches it empty, so guard the request and show your own setup screen. A key added afterwards may not reach that command: close it (`openExtensionPreferences()`, then `popToRoot()`) rather than offering to re-check. *(google-books, 2026-12-23: a "Check Again" button re-rendered and still read no key.)*
 - **Read before you claim.** Before saying how a Raycast API or a tool behaves, read its current docs or source, and name what you read. Never answer from memory.
 - **Don't conflate hygiene with migration.** "Update my deps" is ambiguous — a non-breaking refresh is `ship`; a major migration is here. Ask before bumping.
 - **The fix for one review finding can create the next.** A gate, early return or guard added to satisfy a reviewer has its own failure and empty path; walk it before moving on (cursors #29493: a Quick Look race fix wedged the grid on WASM-load failure).
