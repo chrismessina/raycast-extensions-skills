@@ -195,7 +195,7 @@ Write a preference from the rule, not from memory, and on a fork fix only the pr
 Confirm it appears in Raycast, then walk the states, not just the happy path:
 
 - **Empty** — zero results / no data yet. Is the copy specific, and does it say what to *do*? (`empty-state-copy`.)
-- **Loading** — does `isLoading` resolve on the failure branch too? A `.catch` that toasts without dismissing wedges the view on a permanent spinner.
+- **Loading** — does `isLoading` resolve on the failure branch too? A `.catch` that toasts without dismissing wedges the view on a permanent spinner. **A "Searching…" `EmptyView` never shows while `isLoading` is true:** Raycast hides it and leaves a blank window. Its docs say this only happens with an empty search bar, but it also happened with text typed (google-books, 2026-12-22). Set `isLoading` only when rows are visible, and look at the searching state in Raycast, because no gate catches this.
 - **Error** — force the failure (kill the network, bad token, empty input). Does the toast carry its Copy Error action?
 - **Filtered / narrow window** — a query that matches nothing; a shrunk window. Truncation and alignment defects only appear here.
 - **The ActionPanel as resolved** — open it and read the shortcuts on screen; `rx shortcuts check` is the mechanical half, your eyes are the other.
