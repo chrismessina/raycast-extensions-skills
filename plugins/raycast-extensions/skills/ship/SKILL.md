@@ -400,8 +400,28 @@ when upstream's pending commits touch `.github/workflows/*`; `gh auth refresh -s
 hit the same wall. The fork's `sync-fork.yml` merges with a PAT that can take workflow changes, but it runs once a day, so upstream can change its CI in between (2026-12-08: synced 03:01 UTC, raycast/extensions #34643 edited `extensions_build_publish.yml` at 13:51, the update failed that afternoon). Step 5 of the sequence (`sync-fork.mjs`) closes that window for published extensions; if it fails, or on a new extension's first submission, the browser button still works (it acts as Chris). Never sync the fork with a git push: fork `main` is diverged (18 ahead, 95 behind on 2026-09-20), so that is an unasked public merge.
 
 **Known failure — `checking for new contributions`.** Two messages, two causes. *"some
-contributions are available"* means fork `main` moved (usually unrelated extensions). *"some edits
-were made on your PR"* means the `ext/<name>` branch changed: your own API edit coming back, or
+contributions are available"*: the fork has no `ext/<name>` branch, so ray checked out your local
+`__raycast_latest_publish_ext/<name>__` tag (the root commit when there is none), copied the Store's
+`extensions/<name>/` over it, and git saw a change. Unrelated extensions never cause it. The usual
+cause is a tag that lags: Store releases by other contributors that you adopted by hand, after which
+nothing moved the tag (`rx post-merge` moves it only after your own PR merges). `rx stale`
+catches this before the audit: **`stale-publish-tag` FAIL** names the oldest later commit holding
+every Store file unchanged (extra local files allowed) and prints the `rx tag` command that moves
+the tag there. Read the commits it lists first: a move takes them out of the commit range ray and
+`rx scan` read (scan still reads every file). Run the printed command through the runner as its
+own call, then re-run gates, since the receipt names the old tag. Never use `git tag -f`: `rx tag`
+refuses if the tag or rx's cached Store copy changed since `rx stale` ran, or the commit does not
+match; it makes no network call, so a Store release merged in between shows up at the next gates.
+**WARN with no candidate**: none of your commits holds the Store's files, usually a real
+contribution, so `pull-contributions` (below) is the fix; if the WARN says the search stopped (it
+reads the oldest 500 commits after the tag), find the commit by hand first. **N/A**, cause named:
+an `ext/<name>` branch ray keeps on its fork (ray checks it instead, the next message), or ray's
+clone holding a pull tag the Store still matches (ray skips the check). The match reads committed
+files only: a Store file your `.gitignore` ignores can FAIL where ray would not stop, and a CRLF or
+filtered file can pass where ray still stops. *(github #35838, 2026-12-22: three Store releases
+adopted by hand after #34945; moving the tag to the adoption commit let the second submission
+through without pulling anything.)*
+*"some edits were made on your PR"* means the `ext/<name>` branch changed: your own API edit coming back, or
 raycastbot's merge-time date stamp on a branch whose PR already **merged** (`rx contributions` reports
 that lone stamp as `contribution-branch` WARN); `pull-contributions` then says `no new contributions` and starts no merge, which is success: re-run the sequence. **A gitignored local folder can cause it on its own.** `ray` compares against the `__raycast_latest_publish_ext/<name>__` tag, so the `.gitignore` in force is the one at that commit, and a folder only a newer `.gitignore` lists shows as untracked. Tell: upstream's copy is byte-identical to the tag's tree, and `git status --ignored --porcelain` lists the folder. `rx holdout out` moves it when the preset lists it (`.claude` is listed); otherwise hold it out of the root by hand, re-run the sequence, restore it and verify it. Do not run `pull-contributions` *(day-one #33409, 2026-11-11: `.claude/settings.local.json`, added to `.gitignore` in the same release)*. When a merge does start:
 
@@ -426,12 +446,14 @@ The tag exists only in the checkout that last ran `ray publish`, so the first pu
 the published extension still matches it (that skips the check), ray then checks out the mirror's root
 commit (`git rev-list --max-parents=0 HEAD`), copies the published extension over it (copy only: files
 the published copy lacks are left alone; `.github`, `node_modules`, `raycast-env.d.ts` and the other
-paths in its copy exclusion list are skipped), runs `git add .`, and calls any change git then sees a
-contribution. In a mirror the root
-commit is the extension's first commit, so every change published since then counts as a
-contribution. `pull-contributions` from there would merge against that root commit, where a hunk
-your later work changed back to root text silently takes the published lines. Seed the tag instead,
-**only after `rx stale` is clean**:
+paths in its copy exclusion list are skipped), runs `git add .`, and calls any change a contribution.
+In a mirror the root commit is the extension's first commit, so every change published since counts.
+`pull-contributions` from there would merge against that root commit, where a hunk your later work
+changed back to root text silently takes the published lines. Seed the tag instead,
+**only after `rx stale`'s per-path results are clean**. `stale-publish-tag` does the search: a FAIL
+names the oldest commit holding every published file unchanged and prints the `rx tag` command
+(`--from absent`); read the commits it lists (the move also takes the root commit out of the range),
+run it, re-run gates. On a WARN with no candidate, seed the tag by hand on the closest commit:
 
 1. Find the commit whose files equal the published copy. Usually that is the mirror's latest
    `chore: sync from upstream raycast/extensions` commit. Check each candidate:
@@ -444,9 +466,8 @@ your later work changed back to root text silently takes the published lines. Se
    `git tag -a "__raycast_latest_publish_ext/<name>__" -m "baseline" <c>`.
 3. If step 1 left differing files, re-running the publish still stops with "contributions available".
    Commit, then run `pull-contributions` and `rx contributions`, as described above. The merge base is
-   now the tagged sync commit, so the incoming changes are merged against your later work: some may
-   merge cleanly, so read the merge result, not only the conflicts. Then re-run the gates and the
-   audit, because HEAD moved.
+   now the tagged sync commit, so incoming changes merge against your later work: some merge cleanly,
+   so read the merge result, not only the conflicts. Re-run the gates and the audit (HEAD moved).
 
 *(Bookface #35104, 2026-12-13: no tag in the mirror. The tag went on the sync commit `1e47e47`, which
 differed from the published copy only in `package.json` and `package-lock.json` (an upstream
